@@ -131,13 +131,13 @@ export function ModuleStruktur({
           />
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {filterOptions.map((opt) => (
             <button
               key={opt.code}
               type="button"
               onClick={() => setUnitFilter(opt.code)}
-              className={`min-h-[38px] rounded-xl border-2 border-[#121212] px-3 text-xs font-bold transition-colors ${
+              className={`min-h-[40px] shrink-0 rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${
                 unitFilter === opt.code
                   ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
                   : "bg-white text-[#121212] hover:bg-[#FAF9F6]"
@@ -149,7 +149,7 @@ export function ModuleStruktur({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
         {paginatedMembers.map((member) => (
           <article
             key={member.id}

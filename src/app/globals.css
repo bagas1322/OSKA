@@ -85,3 +85,12 @@
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0px #121212;
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

@@ -79,10 +79,10 @@ export function LoginForm({ initialRole }: { initialRole?: OrgRole }) {
         </Link>
       </div>
 
-      <main className="mx-auto my-8 w-full max-w-5xl">
-        <div className="brutal-box grid grid-cols-1 overflow-hidden rounded-3xl lg:grid-cols-12">
+      <main className="mx-auto my-5 w-full max-w-5xl sm:my-8">
+        <div className="brutal-box grid grid-cols-1 overflow-hidden rounded-2xl sm:rounded-3xl lg:grid-cols-12">
           <section
-            className={`relative flex flex-col justify-between overflow-hidden border-b-2 border-[#121212] p-7 text-white transition-colors duration-300 sm:p-10 lg:col-span-5 lg:border-b-0 lg:border-r-2 ${accentBg}`}
+            className={`relative flex flex-col justify-between overflow-hidden border-b-2 border-[#121212] p-5 text-white transition-colors duration-300 sm:p-8 lg:col-span-5 lg:border-b-0 lg:border-r-2 lg:p-10 ${accentBg}`}
           >
             <div
               aria-hidden="true"
@@ -95,16 +95,16 @@ export function LoginForm({ initialRole }: { initialRole?: OrgRole }) {
             />
 
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-lg border-2 border-[#121212] bg-white px-3 py-1 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#121212] shadow-[2px_2px_0px_#121212]">
+              <div className="inline-flex items-center gap-2 rounded-lg border-2 border-[#121212] bg-white px-2.5 py-1 font-[family-name:var(--font-jetbrains-mono)] text-[11px] font-bold text-[#121212] shadow-[2px_2px_0px_#121212] sm:px-3 sm:text-xs">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>AKSES TERISOLASI &middot; {role}</span>
               </div>
 
-              <div className="mt-7 flex items-center gap-4">
+              <div className="mt-4 flex items-center gap-3.5 sm:mt-7 sm:gap-4">
                 <motion.div
                   animate={{ y: [0, -6, 0] }}
                   transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                  className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-2 border-[#121212] bg-white p-2 shadow-[4px_4px_0px_#121212]"
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-[#121212] bg-white p-1.5 shadow-[3px_3px_0px_#121212] sm:h-20 sm:w-20 sm:rounded-2xl sm:p-2 sm:shadow-[4px_4px_0px_#121212]"
                 >
                   <img
                     src={SITE_INFO.logoAsset}
@@ -113,17 +113,17 @@ export function LoginForm({ initialRole }: { initialRole?: OrgRole }) {
                   />
                 </motion.div>
                 <div>
-                  <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold text-white/85">
+                  <p className="font-[family-name:var(--font-jetbrains-mono)] text-[11px] font-semibold text-white/85 sm:text-xs">
                     {SITE_INFO.cabinetName}
                   </p>
-                  <h1 className="font-[family-name:var(--font-syne)] text-2xl font-extrabold leading-tight sm:text-3xl">
+                  <h1 className="font-[family-name:var(--font-syne)] text-xl font-extrabold leading-tight sm:text-3xl">
                     PORTAL INTERNAL OSKA 26/27
                   </h1>
                 </div>
               </div>
             </div>
 
-            <div className="relative z-10 mt-8 rounded-2xl border-2 border-[#121212] bg-[#121212]/25 p-5 backdrop-blur-xs">
+            <div className="relative z-10 mt-6 hidden rounded-2xl border-2 border-[#121212] bg-[#121212]/25 p-5 backdrop-blur-xs sm:block lg:mt-8">
               <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold uppercase tracking-wider text-white/90">
                 Hak Akses Panel {role}
               </p>
@@ -138,7 +138,7 @@ export function LoginForm({ initialRole }: { initialRole?: OrgRole }) {
             </div>
           </section>
 
-          <section className="flex flex-col justify-center bg-[#FFFFFF] p-7 sm:p-10 lg:col-span-7">
+          <section className="flex flex-col justify-center bg-[#FFFFFF] p-5 sm:p-8 lg:col-span-7 lg:p-10">
             <div>
               <h2 className="font-[family-name:var(--font-syne)] text-2xl font-extrabold text-[#121212] sm:text-3xl">
                 Masuk Pengurus

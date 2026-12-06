@@ -212,7 +212,7 @@ export function ModuleAspirasi({
           </select>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {(
             [
               { key: "SEMUA", label: `Semua (${items.length})` },
@@ -225,7 +225,7 @@ export function ModuleAspirasi({
               key={tab.key}
               type="button"
               onClick={() => setStatusFilter(tab.key)}
-              className={`min-h-[40px] rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${
+              className={`min-h-[42px] shrink-0 rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${
                 statusFilter === tab.key
                   ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
                   : "bg-white text-[#121212] hover:bg-[#FAF9F6]"
@@ -332,8 +332,8 @@ export function ModuleAspirasi({
                       />
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex gap-1.5">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                      <div className="grid grid-cols-3 gap-1.5 sm:flex">
                         {(
                           [
                             { code: "BARU", label: "Pending" },
@@ -346,7 +346,7 @@ export function ModuleAspirasi({
                             type="button"
                             disabled={savingId === item.id}
                             onClick={() => savePatch(item, st.code)}
-                            className={`min-h-[36px] rounded-lg border-2 border-[#121212] px-2.5 text-[11px] font-bold transition-colors ${
+                            className={`min-h-[42px] rounded-lg border-2 border-[#121212] px-2.5 text-xs font-bold transition-colors sm:min-h-[38px] sm:text-[11px] ${
                               item.status === st.code
                                 ? `${accentBg} text-white`
                                 : "bg-white text-[#121212] hover:bg-[#FAF9F6]"

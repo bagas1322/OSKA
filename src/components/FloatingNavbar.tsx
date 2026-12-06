@@ -139,53 +139,63 @@ export function FloatingNavbar() {
 
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
-            id="mobile-nav-drawer"
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="mx-auto mt-3 max-w-6xl rounded-2xl border-2 border-[#121212] bg-[#FFFFFF] p-4 shadow-[4px_4px_0px_#121212] lg:hidden"
-          >
-            <div className="flex flex-col gap-1.5">
-              {NAV_ROUTES.map((route, idx) => {
-                const isActive = isRouteActive(route.path);
-                return (
-                  <motion.div
-                    key={route.path}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.04 }}
-                  >
-                    <Link
-                      href={route.path}
-                      className={`flex min-h-[44px] items-center justify-between rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-colors ${
-                        isActive
-                          ? `${getActiveBg(route.path)} border-[#121212] text-white`
-                          : "border-transparent text-[#121212] hover:border-[#121212] hover:bg-[#FAF9F6]"
-                      }`}
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 -z-10 bg-[#121212]/25 backdrop-blur-[2px] lg:hidden"
+            />
+            <motion.div
+              id="mobile-nav-drawer"
+              initial={{ opacity: 0, y: -12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -10, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="mx-auto mt-2.5 max-h-[calc(100svh-5.5rem)] max-w-6xl overflow-y-auto rounded-2xl border-2 border-[#121212] bg-[#FFFFFF] p-3.5 shadow-[4px_4px_0px_#121212] lg:hidden"
+            >
+              <div className="flex flex-col gap-1.5">
+                {NAV_ROUTES.map((route, idx) => {
+                  const isActive = isRouteActive(route.path);
+                  return (
+                    <motion.div
+                      key={route.path}
+                      initial={{ opacity: 0, x: -8 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: idx * 0.035 }}
                     >
-                      <span>{route.label}</span>
-                      {isActive && (
-                        <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs">
-                          AKTIF
-                        </span>
-                      )}
-                    </Link>
-                  </motion.div>
-                );
-              })}
+                      <Link
+                        href={route.path}
+                        className={`flex min-h-[46px] items-center justify-between rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-colors ${
+                          isActive
+                            ? `${getActiveBg(route.path)} border-[#121212] text-white`
+                            : "border-transparent text-[#121212] hover:border-[#121212] hover:bg-[#FAF9F6]"
+                        }`}
+                      >
+                        <span>{route.label}</span>
+                        {isActive && (
+                          <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs">
+                            AKTIF
+                          </span>
+                        )}
+                      </Link>
+                    </motion.div>
+                  );
+                })}
 
-              <div className="mt-2 border-t-2 border-[#121212] pt-3">
-                <Link
-                  href="/login"
-                  className="brutal-btn flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#121212] px-4 py-2.5 text-sm font-bold text-white"
-                >
-                  Login Pengurus (OSIS / MPK)
-                </Link>
+                <div className="mt-2 border-t-2 border-[#121212] pt-3">
+                  <Link
+                    href="/login"
+                    className="brutal-btn flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#121212] px-4 py-2.5 text-sm font-bold text-white"
+                  >
+                    Login Pengurus (OSIS / MPK)
+                  </Link>
+                </div>
               </div>
-            </div>
-          </motion.div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

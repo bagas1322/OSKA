@@ -10,6 +10,48 @@ const ALLOWED_TYPES: Record<string, string> = {
 };
 
 const MAX_BYTES = 5 * 1024 * 1024;
+const BUCKET_NAME = "aetheria-media";
+
+async function uploadToSupabaseStorage(
+  objectPath: string,
+  buffer: Buffer,
+  contentType: string
+): Promise<string | null> {
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!baseUrl || !serviceKey) return null;
+
+  const headers = {
+    Authorization: `Bearer ${serviceKey}`,
+    apikey: serviceKey,
+  };
+
+  // Ensure the public media bucket exists on first upload.
+  await fetch(`${baseUrl}/storage/v1/bucket`, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ id: BUCKET_NAME, name: BUCKET_NAME, public: true }),
+  }).catch(() => {});
+
+  const uploadRes = await fetch(
+    `${baseUrl}/storage/v1/object/${BUCKET_NAME}/${objectPath}`,
+    {
+      method: "POST",
+      headers: {
+        ...headers,
+        "Content-Type": contentType,
+        "x-upsert": "true",
+      },
+      body: new Uint8Array(buffer),
+    }
+  );
+
+  if (!uploadRes.ok) {
+    return null;
+  }
+
+  return `${baseUrl}/storage/v1/object/public/${BUCKET_NAME}/${objectPath}`;
+}
 
 export async function POST(request: Request) {
   const session = await auth();
@@ -45,19 +87,33 @@ export async function POST(request: Request) {
   }
 
   const roleFolder = session.user.role.toLowerCase();
-  const safeBase = file.name
-    .replace(/\.[^.]+$/, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 40) || "pengurus";
+  const safeBase =
+    file.name
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40) || "pengurus";
 
   const filename = `${Date.now()}-${safeBase}${ext}`;
+  const buffer = Buffer.from(await file.arrayBuffer());
+
+  const supabaseUrl = await uploadToSupabaseStorage(
+    `${roleFolder}/${filename}`,
+    buffer,
+    file.type
+  );
+
+  if (supabaseUrl) {
+    return NextResponse.json({ url: supabaseUrl, storage: "supabase" }, { status: 201 });
+  }
+
   const targetDir = path.join(process.cwd(), "public", "uploads", roleFolder);
   await mkdir(targetDir, { recursive: true });
-
-  const buffer = Buffer.from(await file.arrayBuffer());
   await writeFile(path.join(targetDir, filename), buffer);
 
-  return NextResponse.json({ url: `/uploads/${roleFolder}/${filename}` }, { status: 201 });
+  return NextResponse.json(
+    { url: `/uploads/${roleFolder}/${filename}`, storage: "local" },
+    { status: 201 }
+  );
 }

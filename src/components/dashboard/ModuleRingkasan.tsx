@@ -82,15 +82,20 @@ export function ModuleRingkasan({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {metrics.map((metric) => (
-          <div key={metric.label} className="brutal-box flex flex-col justify-between rounded-2xl p-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        {metrics.map((metric, idx) => (
+          <div
+            key={metric.label}
+            className={`brutal-box flex flex-col justify-between rounded-2xl p-4 sm:p-5 ${
+              idx === metrics.length - 1 ? "col-span-2 lg:col-span-1" : ""
+            }`}
+          >
             <span
-              className={`inline-block w-fit rounded-md border-2 border-[#121212] px-2.5 py-0.5 font-[family-name:var(--font-jetbrains-mono)] text-[10px] font-bold ${metric.badgeStyle}`}
+              className={`inline-block w-fit rounded-md border-2 border-[#121212] px-2 py-0.5 font-[family-name:var(--font-jetbrains-mono)] text-[10px] font-bold sm:px-2.5 ${metric.badgeStyle}`}
             >
               {metric.badge}
             </span>
-            <p className="mt-4 font-[family-name:var(--font-syne)] text-4xl font-extrabold text-[#121212]">
+            <p className="mt-3 font-[family-name:var(--font-syne)] text-3xl font-extrabold text-[#121212] sm:mt-4 sm:text-4xl">
               {metric.value}
             </p>
             <p className="mt-1 text-xs font-semibold text-[#121212]/75">{metric.label}</p>

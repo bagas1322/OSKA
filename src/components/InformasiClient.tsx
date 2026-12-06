@@ -33,7 +33,7 @@ export function InformasiClient({ posts }: InformasiClientProps) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-      <section className="brutal-box rounded-2xl p-7 sm:p-10">
+      <section className="brutal-box rounded-2xl p-5 sm:p-10">
         <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold uppercase tracking-wider text-[#121212]/70">
           Publikasi Resmi OSIS &amp; MPK
         </p>
@@ -46,7 +46,7 @@ export function InformasiClient({ posts }: InformasiClientProps) {
         </p>
 
         <div className="mt-6 flex flex-col gap-3 border-t-2 border-[#121212]/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap gap-2">
+          <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {(["SEMUA", "OSIS", "MPK"] as const).map((src) => {
               const active = orgFilter === src;
               const activeBg =
@@ -56,7 +56,7 @@ export function InformasiClient({ posts }: InformasiClientProps) {
                   key={src}
                   type="button"
                   onClick={() => setOrgFilter(src)}
-                  className={`min-h-[42px] rounded-xl border-2 border-[#121212] px-4 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold transition-colors ${
+                  className={`min-h-[42px] shrink-0 rounded-xl border-2 border-[#121212] px-4 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold transition-colors ${
                     active ? `${activeBg} text-white shadow-[2px_2px_0px_#121212]` : "bg-[#FAF9F6] text-[#121212] hover:bg-white"
                   }`}
                 >
