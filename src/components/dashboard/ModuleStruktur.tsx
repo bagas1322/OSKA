@@ -1,0 +1,252 @@
+"use client";
+
+import { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
+import { Plus, Search, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  MPK_KOMISI_META,
+  OSIS_DEPARTEMEN_META,
+  type MemberRecord,
+  type OrgRole,
+} from "@/lib/data";
+import { PortraitFrame } from "@/components/PortraitFrame";
+import { DeleteConfirmModal } from "@/components/dashboard/DeleteConfirmModal";
+
+interface ModuleStrukturProps {
+  role: OrgRole;
+  members: MemberRecord[];
+  initialSearch?: string;
+  onRefresh: () => Promise<void>;
+}
+
+const ITEMS_PER_PAGE = 10;
+
+export function ModuleStruktur({
+  role,
+  members,
+  initialSearch = "",
+  onRefresh,
+}: ModuleStrukturProps) {
+  const isOsis = role === "OSIS";
+  const roleSlug = role.toLowerCase();
+  const accentBg = isOsis ? "bg-[#D92638]" : "bg-[#1D4ED8]";
+  const accentSoft = isOsis ? "bg-[#FFE8EB]" : "bg-[#E6EEFF]";
+  const accentText = isOsis ? "text-[#991B1B]" : "text-[#1E3A8A]";
+
+  const [search, setSearch] = useState(initialSearch);
+  const [unitFilter, setUnitFilter] = useState<string>("SEMUA");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [deleteTarget, setDeleteTarget] = useState<MemberRecord | null>(null);
+
+  useEffect(() => {
+    setSearch(initialSearch);
+    setCurrentPage(1);
+  }, [initialSearch]);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, unitFilter]);
+
+  const filterOptions = useMemo(() => {
+    if (isOsis) {
+      return [
+        { code: "SEMUA", label: "Semua" },
+        { code: "BPH", label: "BPH" },
+        ...OSIS_DEPARTEMEN_META.map((d) => ({ code: d.kode, label: d.kode })),
+      ];
+    }
+    return [
+      { code: "SEMUA", label: "Semua" },
+      { code: "BPH", label: "BPH" },
+      ...MPK_KOMISI_META.map((k) => ({ code: k.kode, label: k.nama })),
+    ];
+  }, [isOsis]);
+
+  const filteredMembers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return members.filter((m) => {
+      if (unitFilter !== "SEMUA") {
+        if (unitFilter === "BPH" && m.group !== "BPH") return false;
+        if (unitFilter !== "BPH" && m.unitCode !== unitFilter) return false;
+      }
+      if (q) {
+        const hit =
+          m.fullName.toLowerCase().includes(q) ||
+          m.roleTitle.toLowerCase().includes(q) ||
+          (m.unitCode ?? "").toLowerCase().includes(q);
+        if (!hit) return false;
+      }
+      return true;
+    });
+  }, [members, search, unitFilter]);
+
+  const totalItems = filteredMembers.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedMembers = filteredMembers.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
+
+  async function confirmDeleteMember(): Promise<boolean> {
+    if (!deleteTarget) return false;
+    const res = await fetch(`/api/org/members/${deleteTarget.id}`, { method: "DELETE" });
+    if (res.ok) {
+      await onRefresh();
+      return true;
+    }
+    return false;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold uppercase tracking-wider text-[#121212]/70">
+            Modul 03 / Manajemen Struktur &amp; Upload Foto Langsung
+          </p>
+          <h1 className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-extrabold text-[#121212] sm:text-3xl">
+            Struktur Organisasi {role} ({members.length} Pengurus)
+          </h1>
+        </div>
+
+        <Link
+          href={`/dashboard/${roleSlug}/struktur/tambah`}
+          className={`brutal-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 text-xs font-bold text-white sm:text-sm ${accentBg}`}
+        >
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Tambah Pengurus {role}</span>
+        </Link>
+      </div>
+
+      <div className="brutal-box flex flex-col gap-4 rounded-2xl p-4 sm:p-5">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#121212]/65" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari nama pengurus, jabatan, atau kode departemen/komisi..."
+            className="min-h-[44px] w-full rounded-xl border-2 border-[#121212] bg-[#FAF9F6] pl-10 pr-4 text-sm text-[#121212]"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {filterOptions.map((opt) => (
+            <button
+              key={opt.code}
+              type="button"
+              onClick={() => setUnitFilter(opt.code)}
+              className={`min-h-[38px] rounded-xl border-2 border-[#121212] px-3 text-xs font-bold transition-colors ${
+                unitFilter === opt.code
+                  ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
+                  : "bg-white text-[#121212] hover:bg-[#FAF9F6]"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        {paginatedMembers.map((member) => (
+          <article
+            key={member.id}
+            className="brutal-box flex flex-col overflow-hidden rounded-2xl"
+          >
+            <PortraitFrame
+              src={member.photoUrl}
+              alt={`Foto ${member.fullName}`}
+              slotCode={member.unitCode ?? member.group}
+              placeholderLabel={member.fullName}
+              accentBg={accentSoft}
+              accentText={accentText}
+            />
+            <div className="flex flex-1 flex-col justify-between p-3.5">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`font-[family-name:var(--font-jetbrains-mono)] text-[10px] font-bold ${accentText}`}>
+                    {member.isLeader ? "KETUA" : member.group}
+                  </span>
+                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[#121212]/60">
+                    #{member.sortOrder}
+                  </span>
+                </div>
+                <h2 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-sm font-bold leading-snug text-[#121212]">
+                  {member.fullName}
+                </h2>
+                <p className="mt-0.5 text-[11px] text-[#121212]/75">{member.roleTitle}</p>
+              </div>
+
+              <div className="mt-3 flex gap-1.5 border-t-2 border-[#121212]/15 pt-3">
+                <Link
+                  href={`/dashboard/${roleSlug}/struktur/${member.id}/edit`}
+                  className="flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-lg border-2 border-[#121212] bg-[#FAF9F6] text-[11px] font-bold text-[#121212] hover:bg-white"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Edit</span>
+                </Link>
+                <button
+                  type="button"
+                  aria-label={`Hapus ${member.fullName}`}
+                  onClick={() => setDeleteTarget(member)}
+                  className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border-2 border-[#121212] bg-[#FFE8EB] text-[#991B1B] hover:bg-[#D92638] hover:text-white"
+                >
+                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <nav
+        aria-label="Navigasi halaman pengurus"
+        className="brutal-box flex flex-col items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:flex-row"
+      >
+        <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#121212]">
+          Halaman {safePage} dari {totalPages} ({totalItems} Data)
+        </p>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-label="Halaman sebelumnya"
+            disabled={safePage <= 1}
+            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+            className="brutal-btn flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#121212] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+
+          <span className="min-w-[64px] rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-3 py-2 text-center font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold">
+            {safePage} / {totalPages}
+          </span>
+
+          <button
+            type="button"
+            aria-label="Halaman berikutnya"
+            disabled={safePage >= totalPages}
+            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+            className="brutal-btn flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#121212] disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+      </nav>
+
+      <DeleteConfirmModal
+        open={Boolean(deleteTarget)}
+        itemLabel="pengurus"
+        description={
+          deleteTarget
+            ? `${deleteTarget.fullName} (${deleteTarget.roleTitle}) akan dihapus secara permanen dari struktur ${role}.`
+            : ""
+        }
+        onConfirm={confirmDeleteMember}
+        onClose={() => setDeleteTarget(null)}
+      />
+    </div>
+  );
+}

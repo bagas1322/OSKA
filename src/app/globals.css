@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-ink: #121212;
+  --color-osis: #D92638;
+  --color-osis-soft: #FFE8EB;
+  --color-osis-dark: #991B1B;
+  --color-mpk: #1D4ED8;
+  --color-mpk-soft: #E6EEFF;
+  --color-mpk-dark: #1E3A8A;
+
+  --font-display: "Clash Display", var(--font-bricolage), system-ui, sans-serif;
+  --font-heading: "Clash Display", var(--font-bricolage), system-ui, sans-serif;
+  --font-sans: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-space-mono), ui-monospace, monospace;
+
+  /* Map legacy CSS variable utilities to the upgraded font stack so every heading & badge updates cleanly */
+  --font-syne: "Clash Display", var(--font-bricolage), system-ui, sans-serif;
+  --font-space-grotesk: "Clash Display", var(--font-bricolage), system-ui, sans-serif;
+  --font-plus-jakarta-sans: "General Sans", system-ui, sans-serif;
+  --font-jetbrains-mono: var(--font-space-mono), ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #FAF9F6;
+    color: #121212;
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #FAF9F6;
+    color: #121212;
+    font-family: "General Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid #121212;
+    outline-offset: 2px;
+  }
+}
+
+.brutal-box {
+  background-color: #FFFFFF;
+  border: 2px solid #121212;
+  box-shadow: 4px 4px 0px #121212;
+}
+
+.brutal-box-sm {
+  background-color: #FFFFFF;
+  border: 2px solid #121212;
+  box-shadow: 2px 2px 0px #121212;
+}
+
+.brutal-btn {
+  border: 2px solid #121212;
+  box-shadow: 4px 4px 0px #121212;
+  transition: transform 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.brutal-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #121212;
+}
+
+.brutal-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px #121212;
+}
+
+.brutal-card-hover {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.brutal-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #121212;
+}
