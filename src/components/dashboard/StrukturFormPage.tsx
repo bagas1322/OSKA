@@ -12,6 +12,7 @@ import {
   type OrgRole,
 } from "@/lib/data";
 import { PortraitFrame } from "@/components/PortraitFrame";
+import { compressImageForUpload } from "@/lib/compress-image";
 
 interface StrukturFormPageProps {
   role: OrgRole;
@@ -101,12 +102,16 @@ export function StrukturFormPage({ role, mode, initialMember }: StrukturFormPage
     try {
       let finalPhotoUrl = photoUrl;
       if (selectedFile) {
+        const compressed = await compressImageForUpload(selectedFile, 1200, 0.85);
         const fd = new FormData();
-        fd.append("file", selectedFile);
+        fd.append("file", compressed);
         const upRes = await fetch("/api/upload", { method: "POST", body: fd });
-        const upData = await upRes.json();
-        if (!upRes.ok) {
-          setError(upData.error ?? "Gagal mengunggah foto pengurus.");
+        const upData = await upRes.json().catch(() => ({}));
+        if (!upRes.ok || !upData.url) {
+          setError(
+            upData.error ??
+              `Gagal mengunggah foto pengurus (HTTP ${upRes.status}). Coba pilih foto lain.`
+          );
           return;
         }
         finalPhotoUrl = upData.url;
@@ -135,17 +140,20 @@ export function StrukturFormPage({ role, mode, initialMember }: StrukturFormPage
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(data.error ?? "Gagal menyimpan data pengurus.");
         return;
       }
 
+      setPhotoUrl(finalPhotoUrl);
       setSavedSuccess(true);
       setTimeout(() => {
         router.push(backHref);
         router.refresh();
       }, 700);
+    } catch {
+      setError("Koneksi terganggu saat mengunggah foto atau menyimpan data. Silakan coba lagi.");
     } finally {
       setSaving(false);
     }

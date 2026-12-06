@@ -16,17 +16,16 @@ async function uploadToSupabaseStorage(
   objectPath: string,
   buffer: Buffer,
   contentType: string
-): Promise<string | null> {
+): Promise<{ url: string | null; error?: string }> {
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!baseUrl || !serviceKey) return null;
+  if (!baseUrl || !serviceKey) return { url: null };
 
   const headers = {
     Authorization: `Bearer ${serviceKey}`,
     apikey: serviceKey,
   };
 
-  // Ensure the public media bucket exists on first upload.
   await fetch(`${baseUrl}/storage/v1/bucket`, {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
@@ -47,10 +46,16 @@ async function uploadToSupabaseStorage(
   );
 
   if (!uploadRes.ok) {
-    return null;
+    const detail = await uploadRes.text().catch(() => "");
+    return {
+      url: null,
+      error: `Supabase Storage menolak unggahan (HTTP ${uploadRes.status}). ${detail.slice(0, 120)}`,
+    };
   }
 
-  return `${baseUrl}/storage/v1/object/public/${BUCKET_NAME}/${objectPath}`;
+  return {
+    url: `${baseUrl}/storage/v1/object/public/${BUCKET_NAME}/${objectPath}`,
+  };
 }
 
 export async function POST(request: Request) {
@@ -98,22 +103,40 @@ export async function POST(request: Request) {
   const filename = `${Date.now()}-${safeBase}${ext}`;
   const buffer = Buffer.from(await file.arrayBuffer());
 
-  const supabaseUrl = await uploadToSupabaseStorage(
-    `${roleFolder}/${filename}`,
-    buffer,
-    file.type
+  const hasSupabase = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
   );
 
-  if (supabaseUrl) {
-    return NextResponse.json({ url: supabaseUrl, storage: "supabase" }, { status: 201 });
+  if (hasSupabase) {
+    const result = await uploadToSupabaseStorage(
+      `${roleFolder}/${filename}`,
+      buffer,
+      file.type
+    );
+    if (result.url) {
+      return NextResponse.json({ url: result.url, storage: "supabase" }, { status: 201 });
+    }
+    return NextResponse.json(
+      { error: result.error ?? "Gagal mengunggah foto ke Supabase Storage." },
+      { status: 502 }
+    );
   }
 
-  const targetDir = path.join(process.cwd(), "public", "uploads", roleFolder);
-  await mkdir(targetDir, { recursive: true });
-  await writeFile(path.join(targetDir, filename), buffer);
-
-  return NextResponse.json(
-    { url: `/uploads/${roleFolder}/${filename}`, storage: "local" },
-    { status: 201 }
-  );
+  try {
+    const targetDir = path.join(process.cwd(), "public", "uploads", roleFolder);
+    await mkdir(targetDir, { recursive: true });
+    await writeFile(path.join(targetDir, filename), buffer);
+    return NextResponse.json(
+      { url: `/uploads/${roleFolder}/${filename}`, storage: "local" },
+      { status: 201 }
+    );
+  } catch {
+    return NextResponse.json(
+      {
+        error:
+          "Penyimpanan file lokal tidak tersedia di server. Pastikan NEXT_PUBLIC_SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY sudah diisi di Environment Variables.",
+      },
+      { status: 500 }
+    );
+  }
 }

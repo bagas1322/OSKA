@@ -7,6 +7,7 @@ import { ArrowLeft, Upload, Plus, Trash2, AlertCircle, Check } from "lucide-reac
 import type { OrgRole, ProkerItem } from "@/lib/data";
 import type { DivisionProfileRecord } from "@/lib/division-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
+import { compressImageForUpload } from "@/lib/compress-image";
 
 interface DivisionFormPageProps {
   role: OrgRole;
@@ -92,11 +93,12 @@ export function DivisionFormPage({ role, division }: DivisionFormPageProps) {
   }
 
   async function uploadSingleFile(file: File): Promise<string> {
+    const compressed = await compressImageForUpload(file, 1440, 0.85);
     const fd = new FormData();
-    fd.append("file", file);
+    fd.append("file", compressed);
     const res = await fetch("/api/upload", { method: "POST", body: fd });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error ?? "Gagal mengunggah foto.");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.url) throw new Error(data.error ?? `Gagal mengunggah foto (HTTP ${res.status}).`);
     return data.url;
   }
 

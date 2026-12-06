@@ -11,7 +11,7 @@ const createMemberSchema = z.object({
   isLeader: z.boolean().optional(),
   roleTitle: z.string().trim().min(2, "Jabatan minimal 2 karakter.").max(120),
   fullName: z.string().trim().min(2, "Nama pengurus minimal 2 karakter.").max(120),
-  photoUrl: z.string().max(300).optional().nullable(),
+  photoUrl: z.string().max(600).optional().nullable(),
   sortOrder: z.number().int().min(1).max(999).optional(),
 });
 
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   }
 
   const result = await createOrgMember(session.user.role, parsed.data);
-  revalidatePath("/struktur-osis");
-  revalidatePath("/struktur-mpk");
+  revalidatePath("/struktur-osis", "layout");
+  revalidatePath("/struktur-mpk", "layout");
   return NextResponse.json(result, { status: 201 });
 }

@@ -87,7 +87,7 @@ export function BerandaClient({ hero }: { hero: HeroSettingRecord }) {
 
       <section
         id="hero-media"
-        className="relative z-10 flex min-h-[85svh] flex-col justify-center border-t-2 border-[#33322E] bg-[#141413] py-14 text-[#F7F5F0] shadow-[0_-20px_50px_rgba(0,0,0,0.28)] sm:py-20"
+        className="relative z-10 flex min-h-[85svh] flex-col justify-center border-t-2 border-[#33322E] bg-[#141413] py-14 text-[#F7F5F0] sm:py-20 sm:shadow-[0_-20px_50px_rgba(0,0,0,0.28)]"
       >
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <div className="mb-6 flex flex-col gap-2 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">

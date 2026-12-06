@@ -219,11 +219,10 @@ export function ModuleStruktur({
                 key={opt.code}
                 type="button"
                 onClick={() => setUnitFilter(opt.code)}
-                className={`min-h-[40px] shrink-0 rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${
-                  unitFilter === opt.code
-                    ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
-                    : "bg-white text-[#121212] hover:bg-[#FAF9F6]"
-                }`}
+                className={`min-h-[40px] shrink-0 rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${unitFilter === opt.code
+                  ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
+                  : "bg-white text-[#121212] hover:bg-[#FAF9F6]"
+                  }`}
               >
                 {opt.label}
               </button>
@@ -244,8 +243,8 @@ export function ModuleStruktur({
                 placeholderLabel={member.fullName}
                 accentBg={accentSoft}
                 accentText={accentText}
-                aspectClass="aspect-[4/5]"
-                imagePosition="top"
+                aspectClass="aspect-[3/4]"
+                imagePosition="pose"
               />
               <div className="flex flex-1 flex-col justify-between p-3.5">
                 <div>

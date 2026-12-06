@@ -5,6 +5,7 @@ import { Upload, Check, AlertCircle } from "lucide-react";
 import { SITE_INFO } from "@/lib/data";
 import type { HeroSettingRecord } from "@/lib/content-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
+import { compressImageForUpload } from "@/lib/compress-image";
 
 interface ModuleHeroBerandaProps {
   initialHero: HeroSettingRecord;
@@ -73,12 +74,13 @@ export function ModuleHeroBeranda({ initialHero, onSaved }: ModuleHeroBerandaPro
     try {
       let finalUrl = heroImageUrl;
       if (selectedFile) {
+        const compressed = await compressImageForUpload(selectedFile, 1600, 0.86);
         const fd = new FormData();
-        fd.append("file", selectedFile);
+        fd.append("file", compressed);
         const upRes = await fetch("/api/upload", { method: "POST", body: fd });
-        const upData = await upRes.json();
-        if (!upRes.ok) {
-          setError(upData.error ?? "Gagal mengunggah foto banner Hero.");
+        const upData = await upRes.json().catch(() => ({}));
+        if (!upRes.ok || !upData.url) {
+          setError(upData.error ?? `Gagal mengunggah foto banner Hero (HTTP ${upRes.status}).`);
           return;
         }
         finalUrl = upData.url;

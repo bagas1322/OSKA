@@ -45,16 +45,15 @@ export function FloatingNavbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 px-3 transition-all duration-200 sm:px-6 ${
-        scrolled ? "pt-2 sm:pt-2.5" : "pt-3 sm:pt-4"
-      }`}
+      className={`fixed inset-x-0 top-0 z-50 px-3 transition-all duration-200 sm:px-6 ${scrolled ? "pt-2 sm:pt-2.5" : "pt-3 sm:pt-4"
+        }`}
     >
       <nav
         aria-label="Navigasi utama OSKA SMKN 1 Ciomas"
-        className={`mx-auto flex items-center justify-between rounded-full border-2 border-[#121212] backdrop-blur-md transition-all duration-200 ${
+        className={`mx-auto flex items-center justify-between rounded-full border-2 border-[#121212] transition-all duration-200 lg:backdrop-blur-md ${
           scrolled
-            ? "max-w-5xl bg-[#FFFFFF]/90 px-3 py-1.5 shadow-[3px_3px_0px_#121212]"
-            : "max-w-6xl bg-[#FFFFFF]/95 px-3 py-2 shadow-[4px_4px_0px_#121212] sm:px-4"
+            ? "max-w-5xl bg-[#FFFFFF] px-3 py-1.5 shadow-[3px_3px_0px_#121212] lg:bg-[#FFFFFF]/90"
+            : "max-w-6xl bg-[#FFFFFF] px-3 py-2 shadow-[4px_4px_0px_#121212] sm:px-4 lg:bg-[#FFFFFF]/95"
         }`}
       >
         <Link
@@ -64,9 +63,8 @@ export function FloatingNavbar() {
           <img
             src={SITE_INFO.logoAsset}
             alt="Logo Kabinet Aetheria"
-            className={`object-contain transition-all duration-200 ${
-              scrolled ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10"
-            }`}
+            className={`object-contain transition-all duration-200 ${scrolled ? "h-8 w-8 sm:h-9 sm:w-9" : "h-9 w-9 sm:h-10 sm:w-10"
+              }`}
           />
           <div className="flex flex-col leading-none">
             <span className="font-[family-name:var(--font-syne)] text-sm font-extrabold tracking-tight text-[#121212] sm:text-base">
@@ -85,9 +83,8 @@ export function FloatingNavbar() {
               <Link
                 key={route.path}
                 href={route.path}
-                className={`relative flex min-h-[44px] items-center rounded-full px-4 text-sm font-semibold transition-colors ${
-                  isActive ? "text-white" : "text-[#121212] hover:bg-[#FAF9F6]"
-                }`}
+                className={`relative flex min-h-[44px] items-center rounded-full px-4 text-sm font-semibold transition-colors ${isActive ? "text-white" : "text-[#121212] hover:bg-[#FAF9F6]"
+                  }`}
               >
                 {isActive && (
                   <motion.span
@@ -168,11 +165,10 @@ export function FloatingNavbar() {
                     >
                       <Link
                         href={route.path}
-                        className={`flex min-h-[46px] items-center justify-between rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-colors ${
-                          isActive
-                            ? `${getActiveBg(route.path)} border-[#121212] text-white`
-                            : "border-transparent text-[#121212] hover:border-[#121212] hover:bg-[#FAF9F6]"
-                        }`}
+                        className={`flex min-h-[46px] items-center justify-between rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-colors ${isActive
+                          ? `${getActiveBg(route.path)} border-[#121212] text-white`
+                          : "border-transparent text-[#121212] hover:border-[#121212] hover:bg-[#FAF9F6]"
+                          }`}
                       >
                         <span>{route.label}</span>
                         {isActive && (

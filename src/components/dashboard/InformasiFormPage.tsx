@@ -7,6 +7,7 @@ import { ArrowLeft, Upload, AlertCircle, Check, Calendar } from "lucide-react";
 import { INFORMASI_CATEGORIES, type OrgRole } from "@/lib/data";
 import type { InformationPostRecord } from "@/lib/content-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
+import { compressImageForUpload } from "@/lib/compress-image";
 
 interface InformasiFormPageProps {
   role: OrgRole;
@@ -87,12 +88,13 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
     try {
       let finalPoster = posterUrl;
       if (selectedFile) {
+        const compressed = await compressImageForUpload(selectedFile, 1400, 0.85);
         const fd = new FormData();
-        fd.append("file", selectedFile);
+        fd.append("file", compressed);
         const upRes = await fetch("/api/upload", { method: "POST", body: fd });
-        const upData = await upRes.json();
-        if (!upRes.ok) {
-          setError(upData.error ?? "Gagal mengunggah poster kegiatan.");
+        const upData = await upRes.json().catch(() => ({}));
+        if (!upRes.ok || !upData.url) {
+          setError(upData.error ?? `Gagal mengunggah poster kegiatan (HTTP ${upRes.status}).`);
           return;
         }
         finalPoster = upData.url;

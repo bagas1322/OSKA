@@ -11,7 +11,7 @@ const patchMemberSchema = z.object({
   isLeader: z.boolean().optional(),
   roleTitle: z.string().trim().min(2).max(120).optional(),
   fullName: z.string().trim().min(2).max(120).optional(),
-  photoUrl: z.string().max(300).optional(),
+  photoUrl: z.string().max(600).optional(),
   sortOrder: z.number().int().min(1).max(999).optional(),
 });
 
@@ -45,8 +45,8 @@ export async function PATCH(
     );
   }
 
-  revalidatePath("/struktur-osis");
-  revalidatePath("/struktur-mpk");
+  revalidatePath("/struktur-osis", "layout");
+  revalidatePath("/struktur-mpk", "layout");
   return NextResponse.json(result);
 }
 

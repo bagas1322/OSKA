@@ -11,7 +11,7 @@ interface PortraitFrameProps {
   accentBg: string;
   accentText: string;
   aspectClass?: string;
-  imagePosition?: "top" | "center";
+  imagePosition?: "top" | "center" | "pose";
 }
 
 export function PortraitFrame({
@@ -21,8 +21,8 @@ export function PortraitFrame({
   placeholderLabel,
   accentBg,
   accentText,
-  aspectClass = "aspect-[4/5]",
-  imagePosition = "top",
+  aspectClass = "aspect-[3/4]",
+  imagePosition = "pose",
 }: PortraitFrameProps) {
   const [imageError, setImageError] = useState(false);
 
@@ -31,16 +31,25 @@ export function PortraitFrame({
     setImageError(false);
   }, [src]);
 
+  const positionClass =
+    imagePosition === "center"
+      ? "object-center"
+      : imagePosition === "top"
+      ? "object-top"
+      : "object-[50%_58%]";
+
   if (!imageError && src) {
     return (
-      <div className={`group relative w-full overflow-hidden border-b-2 border-[#121212] bg-[#F7F5F0] ${aspectClass}`}>
+      <div
+        className={`group relative w-full overflow-hidden border-b-2 border-[#121212] bg-[#F7F5F0] ${aspectClass}`}
+      >
         <img
           src={src}
           alt={alt}
+          loading="lazy"
+          decoding="async"
           onError={() => setImageError(true)}
-          className={`h-full w-full object-cover ${
-            imagePosition === "center" ? "object-center" : "object-top"
-          } transition-transform duration-500 ease-out group-hover:scale-105`}
+          className={`h-full w-full object-cover ${positionClass} lg:transition-transform lg:duration-500 lg:ease-out lg:group-hover:scale-105`}
         />
       </div>
     );
