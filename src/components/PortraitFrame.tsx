@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera } from "lucide-react";
 
 interface PortraitFrameProps {
@@ -24,6 +24,11 @@ export function PortraitFrame({
 }: PortraitFrameProps) {
   const [imageError, setImageError] = useState(false);
 
+  // Reset error state whenever a new image URL is supplied (e.g. after upload).
+  useEffect(() => {
+    setImageError(false);
+  }, [src]);
+
   if (!imageError && src) {
     return (
       <div className={`group relative w-full overflow-hidden border-b-2 border-[#121212] bg-[#FAF9F6] ${aspectClass}`}>
@@ -44,9 +49,7 @@ export function PortraitFrame({
       aria-label={`${alt} (slot foto resmi belum diunggah)`}
     >
       <div className="flex items-center justify-between">
-        <span
-          className={`inline-block rounded-md border-2 border-[#121212] bg-white px-2 py-0.5 font-[family-name:var(--font-jetbrains-mono)] text-[11px] font-semibold ${accentText}`}
-        >
+        <span className="inline-block rounded-md border-2 border-[#121212] bg-white px-2 py-0.5 font-[family-name:var(--font-jetbrains-mono)] text-[11px] font-bold text-[#141413]">
           {slotCode}
         </span>
         <Camera className={`h-4 w-4 ${accentText}`} strokeWidth={2.25} aria-hidden="true" />
@@ -59,13 +62,13 @@ export function PortraitFrame({
           </span>
         </div>
         <p className={`mt-3 text-xs font-bold ${accentText}`}>{placeholderLabel}</p>
-        <p className="mt-1 font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[#121212]/70">
+        <p className={`mt-1 font-[family-name:var(--font-jetbrains-mono)] text-[10px] opacity-70 ${accentText}`}>
           {src}
         </p>
       </div>
 
-      <div className="border-t border-[#121212]/25 pt-2 text-[11px] font-medium text-[#121212]/75">
-        Siap diisi foto resmi pengurus (Cloudinary / Supabase)
+      <div className={`border-t border-current/20 pt-2 text-[11px] font-medium opacity-75 ${accentText}`}>
+        Siap diisi foto resmi pengurus (Supabase Storage)
       </div>
     </div>
   );

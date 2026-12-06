@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { getHeroSetting, updateHeroSetting } from "@/lib/content-store";
@@ -43,5 +44,6 @@ export async function PUT(request: Request) {
   }
 
   const hero = await updateHeroSetting(parsed.data);
+  revalidatePath("/");
   return NextResponse.json({ hero });
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { INFORMASI_CATEGORIES, type OrgRole } from "@/lib/data";
@@ -44,5 +45,6 @@ export async function POST(request: Request) {
   }
 
   const result = await createInformationPost(session.user.role, parsed.data);
+  revalidatePath("/informasi");
   return NextResponse.json(result, { status: 201 });
 }

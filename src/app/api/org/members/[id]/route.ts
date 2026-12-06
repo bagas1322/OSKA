@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { deleteOrgMember, updateOrgMember } from "@/lib/org-store";
@@ -44,6 +45,8 @@ export async function PATCH(
     );
   }
 
+  revalidatePath("/struktur-osis");
+  revalidatePath("/struktur-mpk");
   return NextResponse.json(result);
 }
 

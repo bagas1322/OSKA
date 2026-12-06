@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { createOrgMember } from "@/lib/org-store";
@@ -50,5 +51,7 @@ export async function POST(request: Request) {
   }
 
   const result = await createOrgMember(session.user.role, parsed.data);
+  revalidatePath("/struktur-osis");
+  revalidatePath("/struktur-mpk");
   return NextResponse.json(result, { status: 201 });
 }
