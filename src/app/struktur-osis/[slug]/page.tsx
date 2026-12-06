@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { OSIS_DEPARTEMEN_META, SITE_INFO } from "@/lib/data";
 import { getOrgStructure } from "@/lib/org-store";
+import { getDivisionBySlug } from "@/lib/division-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +31,12 @@ export default async function DetailDepartemenOsisPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const dept = OSIS_DEPARTEMEN_META.find((d) => d.slug === slug);
+  const [dept, { members }] = await Promise.all([
+    getDivisionBySlug("OSIS", slug),
+    getOrgStructure("OSIS"),
+  ]);
   if (!dept) notFound();
 
-  const { members } = await getOrgStructure("OSIS");
   const roster = members
     .filter((m) => m.group === "DEPARTEMEN" && m.unitCode === dept.kode)
     .sort((a, b) => Number(b.isLeader) - Number(a.isLeader) || a.sortOrder - b.sortOrder);
@@ -55,13 +58,14 @@ export default async function DetailDepartemenOsisPage({
 
       <section className="brutal-box overflow-hidden rounded-2xl">
         <PortraitFrame
-          src={dept.bannerPhoto}
+          src={dept.bannerPhotoUrl || dept.groupPhotoUrl}
           alt={`Banner foto bersama Departemen ${dept.kode} - ${dept.nama}`}
           slotCode={`BANNER · DEPARTEMEN 0${dept.nomor} · ${dept.kode}`}
           placeholderLabel={`Banner Foto Bersama Departemen ${dept.kode}`}
           accentBg="bg-[#FFE8EB]"
           accentText="text-[#991B1B]"
           aspectClass="aspect-[16/9] sm:aspect-[21/9]"
+          imagePosition="center"
         />
         <div className="bg-[#D92638] p-6 text-white sm:p-8">
           <span className="inline-block rounded-lg border-2 border-[#121212] bg-white px-3 py-1 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#991B1B]">

@@ -78,6 +78,30 @@ export async function listInformationPosts(
   }
 }
 
+export async function getInformationPostById(
+  id: string
+): Promise<InformationPostRecord | null> {
+  try {
+    const row = await prisma.informationPost.findUnique({ where: { id } });
+    if (row) {
+      return {
+        id: row.id,
+        org: row.org as OrgRole,
+        judul: row.judul,
+        kategori: row.kategori,
+        tanggal: row.tanggal,
+        posterUrl: row.posterUrl ?? "",
+        deskripsi: row.deskripsi,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+      };
+    }
+  } catch {
+    // Fallback to memory store below.
+  }
+  return getMemoryInfoPosts().find((p) => p.id === id) ?? null;
+}
+
 export async function createInformationPost(
   org: OrgRole,
   input: {

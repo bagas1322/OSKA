@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { MPK_KOMISI_META, SITE_INFO } from "@/lib/data";
+import { SITE_INFO } from "@/lib/data";
 import { getOrgStructure } from "@/lib/org-store";
+import { listDivisions } from "@/lib/division-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 };
 
 export default async function StrukturMpkPage() {
-  const { members, visionMission } = await getOrgStructure("MPK");
+  const [{ members, visionMission }, divisions] = await Promise.all([
+    getOrgStructure("MPK"),
+    listDivisions("MPK"),
+  ]);
   const bphList = members
     .filter((m) => m.group === "BPH")
     .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -117,7 +121,7 @@ export default async function StrukturMpkPage() {
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {MPK_KOMISI_META.map((komisi) => {
+          {divisions.map((komisi) => {
             const roster = komisiMembers.filter((m) => m.unitCode === komisi.kode);
             return (
               <article
@@ -125,13 +129,14 @@ export default async function StrukturMpkPage() {
                 className="brutal-box brutal-card-hover flex flex-col overflow-hidden rounded-2xl"
               >
                 <PortraitFrame
-                  src={komisi.groupPhoto}
-                  alt={`Foto bersama ${komisi.nama} - ${komisi.fokus}`}
+                  src={komisi.groupPhotoUrl}
+                  alt={`Foto bersama ${komisi.nama}`}
                   slotCode={`KOMISI 0${komisi.nomor}`}
-                  placeholderLabel={`Foto Bersama ${komisi.nama}`}
+                  placeholderLabel={`Foto Bersama Komisi 0${komisi.nomor}`}
                   accentBg="bg-[#E6EEFF]"
                   accentText="text-[#1E3A8A]"
                   aspectClass="aspect-[16/10]"
+                  imagePosition="center"
                 />
 
                 <div className="flex flex-1 flex-col justify-between p-5">
@@ -147,7 +152,9 @@ export default async function StrukturMpkPage() {
                     <h3 className="mt-3 font-[family-name:var(--font-space-grotesk)] text-xl font-bold leading-snug text-[#121212]">
                       {komisi.fokus}
                     </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-[#121212]/80">{komisi.tugas}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-[#121212]/80">
+                      {komisi.deskripsi}
+                    </p>
                   </div>
 
                   <Link

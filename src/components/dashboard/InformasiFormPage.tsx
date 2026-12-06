@@ -136,8 +136,8 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
   const activePreviewImg = previewUrl ?? posterUrl;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-6xl">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FAF9F6] px-4 pb-24 pt-6 sm:px-6 sm:pb-12 lg:px-10">
+      <div className="mx-auto w-full max-w-6xl min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={backHref}
@@ -165,10 +165,10 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          <form onSubmit={handleSubmit} className="brutal-box rounded-2xl p-6 sm:p-8 lg:col-span-7">
-            <div className="flex flex-col gap-4">
-              <div>
+        <div className="mt-6 grid w-full max-w-full grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          <form onSubmit={handleSubmit} className="brutal-box min-w-0 w-full max-w-full overflow-hidden rounded-2xl p-5 sm:p-8 lg:col-span-7">
+            <div className="flex min-w-0 flex-col gap-4">
+              <div className="min-w-0">
                 <label
                   htmlFor="info-page-judul"
                   className="block font-[family-name:var(--font-space-grotesk)] text-xs font-bold uppercase text-[#121212]"
@@ -182,12 +182,12 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
                   value={judul}
                   onChange={(e) => setJudul(e.target.value)}
                   placeholder="Contoh: Pekan Olahraga & Seni SMKN 1 Ciomas 2026"
-                  className="mt-1.5 min-h-[46px] w-full rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-4 text-sm text-[#121212]"
+                  className="mt-1.5 box-border block min-h-[46px] w-full max-w-full min-w-0 appearance-none rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-4 text-sm text-[#121212]"
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
                   <label
                     htmlFor="info-page-kat"
                     className="block font-[family-name:var(--font-space-grotesk)] text-xs font-bold uppercase text-[#121212]"
@@ -198,7 +198,7 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
                     id="info-page-kat"
                     value={kategori}
                     onChange={(e) => setKategori(e.target.value)}
-                    className="mt-1.5 min-h-[46px] w-full rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-3.5 text-sm font-semibold text-[#121212]"
+                    className="mt-1.5 box-border block min-h-[46px] w-full max-w-full min-w-0 appearance-none rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-3.5 text-sm font-semibold text-[#121212]"
                   >
                     {INFORMASI_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -208,7 +208,7 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
                   </select>
                 </div>
 
-                <div>
+                <div className="min-w-0">
                   <label
                     htmlFor="info-page-tgl"
                     className="block font-[family-name:var(--font-space-grotesk)] text-xs font-bold uppercase text-[#121212]"
@@ -221,7 +221,7 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
                     required
                     value={tanggal}
                     onChange={(e) => setTanggal(e.target.value)}
-                    className="mt-1.5 min-h-[46px] w-full rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-3.5 text-sm font-semibold text-[#121212]"
+                    className="mt-1.5 box-border block min-h-[46px] w-full max-w-full min-w-0 appearance-none rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-3.5 text-sm font-semibold text-[#121212]"
                   />
                 </div>
               </div>
@@ -301,17 +301,17 @@ export function InformasiFormPage({ role, mode, initialPost }: InformasiFormPage
               </div>
             )}
 
-            <div className="mt-6 flex flex-wrap justify-end gap-3 border-t-2 border-[#121212]/15 pt-5">
+            <div className="mt-6 flex w-full flex-col-reverse gap-3 border-t-2 border-[#121212]/15 pt-5 sm:flex-row sm:justify-end">
               <Link
                 href={backHref}
-                className="inline-flex min-h-[46px] items-center rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-5 text-sm font-bold text-[#121212]"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-5 text-sm font-bold text-[#121212] sm:w-auto"
               >
                 Batal
               </Link>
               <button
                 type="submit"
                 disabled={saving}
-                className={`brutal-btn min-h-[46px] rounded-xl px-6 text-sm font-bold text-white disabled:opacity-60 ${accentBg}`}
+                className={`brutal-btn inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-6 text-sm font-bold text-white disabled:opacity-60 sm:w-auto ${accentBg}`}
               >
                 {saving
                   ? "Menyimpan..."

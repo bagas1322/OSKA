@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { MPK_KOMISI_META, SITE_INFO } from "@/lib/data";
 import { getOrgStructure } from "@/lib/org-store";
+import { getDivisionBySlug } from "@/lib/division-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +31,12 @@ export default async function DetailKomisiMpkPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const komisi = MPK_KOMISI_META.find((k) => k.slug === slug);
+  const [komisi, { members }] = await Promise.all([
+    getDivisionBySlug("MPK", slug),
+    getOrgStructure("MPK"),
+  ]);
   if (!komisi) notFound();
 
-  const { members } = await getOrgStructure("MPK");
   const roster = members
     .filter((m) => m.group === "KOMISI" && m.unitCode === komisi.kode)
     .sort((a, b) => Number(b.isLeader) - Number(a.isLeader) || a.sortOrder - b.sortOrder);
@@ -55,13 +58,14 @@ export default async function DetailKomisiMpkPage({
 
       <section className="brutal-box overflow-hidden rounded-2xl">
         <PortraitFrame
-          src={komisi.bannerPhoto}
-          alt={`Banner foto bersama ${komisi.nama} - ${komisi.fokus}`}
+          src={komisi.bannerPhotoUrl || komisi.groupPhotoUrl}
+          alt={`Banner foto bersama ${komisi.nama}`}
           slotCode={`BANNER · KOMISI 0${komisi.nomor}`}
-          placeholderLabel={`Banner Foto Bersama ${komisi.nama}`}
+          placeholderLabel={`Banner Foto Bersama Komisi 0${komisi.nomor}`}
           accentBg="bg-[#E6EEFF]"
           accentText="text-[#1E3A8A]"
           aspectClass="aspect-[16/9] sm:aspect-[21/9]"
+          imagePosition="center"
         />
         <div className="bg-[#1D4ED8] p-6 text-white sm:p-8">
           <span className="inline-block rounded-lg border-2 border-[#121212] bg-white px-3 py-1 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#1E3A8A]">
@@ -85,7 +89,7 @@ export default async function DetailKomisiMpkPage({
             {komisi.deskripsi}
           </p>
           <p className="mt-4 rounded-xl border-2 border-[#121212] bg-[#E6EEFF] p-3.5 text-xs font-semibold text-[#1E3A8A]">
-            Tugas Utama: {komisi.tugas}
+            Fokus Komisi: {komisi.fokus}
           </p>
         </div>
 

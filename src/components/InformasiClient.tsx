@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
-import { Calendar, Newspaper, X } from "lucide-react";
+import { useState, useMemo } from "react";
+import Link from "next/link";
+import { Calendar, Newspaper, Search, ArrowRight } from "lucide-react";
 import { INFORMASI_CATEGORIES, type OrgRole } from "@/lib/data";
 import type { InformationPostRecord } from "@/lib/content-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
@@ -13,26 +14,26 @@ interface InformasiClientProps {
 export function InformasiClient({ posts }: InformasiClientProps) {
   const [orgFilter, setOrgFilter] = useState<"SEMUA" | OrgRole>("SEMUA");
   const [catFilter, setCatFilter] = useState<string>("SEMUA");
-  const [selectedPost, setSelectedPost] = useState<InformationPostRecord | null>(null);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSelectedPost(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  const [search, setSearch] = useState("");
 
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return posts.filter((post) => {
       if (orgFilter !== "SEMUA" && post.org !== orgFilter) return false;
       if (catFilter !== "SEMUA" && post.kategori !== catFilter) return false;
+      if (q) {
+        const hit =
+          post.judul.toLowerCase().includes(q) ||
+          post.deskripsi.toLowerCase().includes(q) ||
+          post.kategori.toLowerCase().includes(q);
+        if (!hit) return false;
+      }
       return true;
     });
-  }, [posts, orgFilter, catFilter]);
+  }, [posts, orgFilter, catFilter, search]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+    <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
       <section className="brutal-box rounded-2xl p-5 sm:p-10">
         <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold uppercase tracking-wider text-[#121212]/70">
           Publikasi Resmi OSIS &amp; MPK
@@ -45,19 +46,48 @@ export function InformasiClient({ posts }: InformasiClientProps) {
           Ciomas Kabinet Aetheria 2026/2027.
         </p>
 
-        <div className="mt-6 flex flex-col gap-3 border-t-2 border-[#121212]/15 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-3 border-t-2 border-[#121212]/15 pt-5">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+            <div className="relative md:col-span-8">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#121212]/65" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari judul event, lomba, atau pengumuman..."
+                className="box-border min-h-[44px] w-full max-w-full min-w-0 appearance-none rounded-xl border-2 border-[#121212] bg-[#FAF9F6] pl-10 pr-4 text-sm text-[#121212]"
+              />
+            </div>
+
+            <select
+              aria-label="Filter kategori informasi"
+              value={catFilter}
+              onChange={(e) => setCatFilter(e.target.value)}
+              className="box-border min-h-[44px] w-full max-w-full min-w-0 appearance-none rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-4 text-xs font-bold text-[#121212] md:col-span-4"
+            >
+              <option value="SEMUA">Semua Kategori</option>
+              {INFORMASI_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {(["SEMUA", "OSIS", "MPK"] as const).map((src) => {
               const active = orgFilter === src;
               const activeBg =
-                src === "OSIS" ? "bg-[#D92638]" : src === "MPK" ? "bg-[#1D4ED8]" : "bg-[#121212]";
+                src === "OSIS" ? "bg-[#C81E32]" : src === "MPK" ? "bg-[#1B49B8]" : "bg-[#141413]";
               return (
                 <button
                   key={src}
                   type="button"
                   onClick={() => setOrgFilter(src)}
                   className={`min-h-[42px] shrink-0 rounded-xl border-2 border-[#121212] px-4 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold transition-colors ${
-                    active ? `${activeBg} text-white shadow-[2px_2px_0px_#121212]` : "bg-[#FAF9F6] text-[#121212] hover:bg-white"
+                    active
+                      ? `${activeBg} text-white shadow-[2px_2px_0px_#121212]`
+                      : "bg-[#FAF9F6] text-[#121212] hover:bg-white"
                   }`}
                 >
                   {src === "SEMUA" ? "SEMUA SUMBER" : src}
@@ -65,25 +95,11 @@ export function InformasiClient({ posts }: InformasiClientProps) {
               );
             })}
           </div>
-
-          <select
-            aria-label="Filter kategori informasi"
-            value={catFilter}
-            onChange={(e) => setCatFilter(e.target.value)}
-            className="min-h-[42px] rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-4 text-xs font-bold text-[#121212]"
-          >
-            <option value="SEMUA">Semua Kategori</option>
-            {INFORMASI_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
         </div>
       </section>
 
       {filtered.length === 0 ? (
-        <section className="brutal-box mt-8 flex flex-col items-center rounded-2xl p-12 text-center">
+        <section className="brutal-box mt-8 flex flex-col items-center rounded-2xl p-10 text-center sm:p-12">
           <Newspaper className="h-10 w-10 text-[#121212]/65" aria-hidden="true" />
           <h2 className="mt-4 font-[family-name:var(--font-space-grotesk)] text-xl font-bold text-[#121212]">
             {posts.length === 0
@@ -93,16 +109,16 @@ export function InformasiClient({ posts }: InformasiClientProps) {
           <p className="mt-2 max-w-md text-sm text-[#121212]/75">
             {posts.length === 0
               ? "Pengumuman, event sekolah, dan hasil evaluasi yang dipublikasikan pengurus OSIS dan MPK melalui dashboard akan tampil otomatis di sini."
-              : "Coba ubah filter sumber (OSIS/MPK) atau kategori untuk melihat publikasi lainnya."}
+              : "Coba ubah kata kunci pencarian, filter sumber (OSIS/MPK), atau kategori."}
           </p>
         </section>
       ) : (
         <section className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {filtered.map((post) => {
             const isOsis = post.org === "OSIS";
-            const badgeBg = isOsis ? "bg-[#D92638]" : "bg-[#1D4ED8]";
-            const softBg = isOsis ? "bg-[#FFE8EB]" : "bg-[#E6EEFF]";
-            const accentText = isOsis ? "text-[#991B1B]" : "text-[#1E3A8A]";
+            const badgeBg = isOsis ? "bg-[#C81E32]" : "bg-[#1B49B8]";
+            const softBg = isOsis ? "bg-[#FDECEC]" : "bg-[#EBF1FF]";
+            const accentText = isOsis ? "text-[#8F1422]" : "text-[#133485]";
 
             return (
               <article
@@ -117,6 +133,7 @@ export function InformasiClient({ posts }: InformasiClientProps) {
                   accentBg={softBg}
                   accentText={accentText}
                   aspectClass="aspect-[16/10]"
+                  imagePosition="center"
                 />
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div>
@@ -138,81 +155,23 @@ export function InformasiClient({ posts }: InformasiClientProps) {
                     <h2 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-xl font-bold leading-snug text-[#121212]">
                       {post.judul}
                     </h2>
-                    <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#121212]/80">
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#121212]/80">
                       {post.deskripsi}
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPost(post)}
-                    className="brutal-btn mt-5 min-h-[44px] w-full rounded-xl bg-[#FAF9F6] px-4 text-sm font-bold text-[#121212] hover:bg-white"
+                  <Link
+                    href={`/informasi/${post.id}`}
+                    className="brutal-btn mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#FAF9F6] px-4 text-sm font-bold text-[#121212] hover:bg-white"
                   >
-                    Baca Selengkapnya
-                  </button>
+                    <span>Baca Selengkapnya</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
               </article>
             );
           })}
         </section>
-      )}
-
-      {selectedPost && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#121212]/55 p-4 backdrop-blur-sm">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={selectedPost.judul}
-            className="brutal-box my-auto w-full max-w-2xl overflow-hidden rounded-2xl"
-          >
-            <div className="flex items-center justify-between border-b-2 border-[#121212] bg-[#FAF9F6] px-5 py-3.5">
-              <div className="flex items-center gap-2">
-                <span
-                  className={`rounded-md border-2 border-[#121212] px-2.5 py-0.5 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-white ${
-                    selectedPost.org === "OSIS" ? "bg-[#D92638]" : "bg-[#1D4ED8]"
-                  }`}
-                >
-                  {selectedPost.org}
-                </span>
-                <span className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#121212]">
-                  {selectedPost.kategori}
-                </span>
-              </div>
-              <button
-                type="button"
-                aria-label="Tutup detail informasi"
-                onClick={() => setSelectedPost(null)}
-                className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#121212] bg-white"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="max-h-[75vh] overflow-y-auto">
-              {selectedPost.posterUrl && (
-                <div className="border-b-2 border-[#121212] bg-[#FAF9F6]">
-                  <img
-                    src={selectedPost.posterUrl}
-                    alt={`Poster ${selectedPost.judul}`}
-                    className="max-h-[360px] w-full object-contain"
-                  />
-                </div>
-              )}
-              <div className="p-6">
-                <p className="inline-flex items-center gap-1.5 font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#121212]/75">
-                  <Calendar className="h-4 w-4" aria-hidden="true" />
-                  Tanggal Pelaksanaan: {selectedPost.tanggal}
-                </p>
-                <h2 className="mt-2 font-[family-name:var(--font-syne)] text-2xl font-extrabold text-[#121212]">
-                  {selectedPost.judul}
-                </h2>
-                <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-[#121212]/90 sm:text-base">
-                  {selectedPost.deskripsi}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );

@@ -2,19 +2,21 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Search, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon } from "lucide-react";
 import {
   MPK_KOMISI_META,
   OSIS_DEPARTEMEN_META,
   type MemberRecord,
   type OrgRole,
 } from "@/lib/data";
+import type { DivisionProfileRecord } from "@/lib/division-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
 import { DeleteConfirmModal } from "@/components/dashboard/DeleteConfirmModal";
 
 interface ModuleStrukturProps {
   role: OrgRole;
   members: MemberRecord[];
+  divisions: DivisionProfileRecord[];
   initialSearch?: string;
   onRefresh: () => Promise<void>;
 }
@@ -24,19 +26,22 @@ const ITEMS_PER_PAGE = 10;
 export function ModuleStruktur({
   role,
   members,
+  divisions,
   initialSearch = "",
   onRefresh,
 }: ModuleStrukturProps) {
   const isOsis = role === "OSIS";
   const roleSlug = role.toLowerCase();
-  const accentBg = isOsis ? "bg-[#D92638]" : "bg-[#1D4ED8]";
-  const accentSoft = isOsis ? "bg-[#FFE8EB]" : "bg-[#E6EEFF]";
-  const accentText = isOsis ? "text-[#991B1B]" : "text-[#1E3A8A]";
+  const divisionPathSegment = isOsis ? "departemen" : "komisi";
+  const accentBg = isOsis ? "bg-[#C81E32]" : "bg-[#1B49B8]";
+  const accentSoft = isOsis ? "bg-[#FDECEC]" : "bg-[#EBF1FF]";
+  const accentText = isOsis ? "text-[#8F1422]" : "text-[#133485]";
 
   const [search, setSearch] = useState(initialSearch);
   const [unitFilter, setUnitFilter] = useState<string>("SEMUA");
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteTarget, setDeleteTarget] = useState<MemberRecord | null>(null);
+  const [clearPhotoTarget, setClearPhotoTarget] = useState<DivisionProfileRecord | null>(null);
 
   useEffect(() => {
     setSearch(initialSearch);
@@ -98,143 +103,223 @@ export function ModuleStruktur({
     return false;
   }
 
+  async function confirmClearDivisionPhoto(): Promise<boolean> {
+    if (!clearPhotoTarget) return false;
+    const res = await fetch(`/api/org/divisions/${clearPhotoTarget.slug}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      await onRefresh();
+      return true;
+    }
+    return false;
+  }
+
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold uppercase tracking-wider text-[#121212]/70">
-            Modul 03 / Manajemen Struktur &amp; Upload Foto Langsung
-          </p>
-          <h1 className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-extrabold text-[#121212] sm:text-3xl">
-            Struktur Organisasi {role} ({members.length} Pengurus)
-          </h1>
+    <div className="flex flex-col gap-10">
+      <section className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold uppercase tracking-wider text-[#121212]/70">
+              Modul 03A / Foto Bersama, Deskripsi &amp; Proker Divisi
+            </p>
+            <h1 className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-extrabold text-[#121212] sm:text-3xl">
+              Kelola Foto Bersama &amp; Profil {isOsis ? "Departemen" : "Komisi"}
+            </h1>
+          </div>
         </div>
 
-        <Link
-          href={`/dashboard/${roleSlug}/struktur/tambah`}
-          className={`brutal-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 text-xs font-bold text-white sm:text-sm ${accentBg}`}
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Tambah Pengurus {role}</span>
-        </Link>
-      </div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {divisions.map((div) => (
+            <article key={div.slug} className="brutal-box flex flex-col overflow-hidden rounded-2xl">
+              <PortraitFrame
+                src={div.groupPhotoUrl}
+                alt={`Foto bersama ${div.nama}`}
+                slotCode={isOsis ? `DEPT 0${div.nomor} · ${div.kode}` : `KOMISI 0${div.nomor}`}
+                placeholderLabel={`Foto Bersama ${div.kode}`}
+                accentBg={accentSoft}
+                accentText={accentText}
+                aspectClass="aspect-[16/10]"
+                imagePosition="center"
+              />
+              <div className="flex flex-1 flex-col justify-between p-4">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`font-[family-name:var(--font-jetbrains-mono)] text-[10px] font-bold ${accentText}`}>
+                      {div.kode}
+                    </span>
+                    <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] font-bold text-[#121212]/65">
+                      {div.proker.length} PROKER
+                    </span>
+                  </div>
+                  <h2 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-base font-bold leading-snug text-[#121212]">
+                    {div.nama}
+                  </h2>
+                  <p className="mt-1 line-clamp-2 text-xs text-[#121212]/75">{div.deskripsi}</p>
+                </div>
 
-      <div className="brutal-box flex flex-col gap-4 rounded-2xl p-4 sm:p-5">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#121212]/65" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari nama pengurus, jabatan, atau kode departemen/komisi..."
-            className="min-h-[44px] w-full rounded-xl border-2 border-[#121212] bg-[#FAF9F6] pl-10 pr-4 text-sm text-[#121212]"
-          />
-        </div>
-
-        <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          {filterOptions.map((opt) => (
-            <button
-              key={opt.code}
-              type="button"
-              onClick={() => setUnitFilter(opt.code)}
-              className={`min-h-[40px] shrink-0 rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${
-                unitFilter === opt.code
-                  ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
-                  : "bg-white text-[#121212] hover:bg-[#FAF9F6]"
-              }`}
-            >
-              {opt.label}
-            </button>
+                <div className="mt-4 flex gap-2 border-t-2 border-[#121212]/15 pt-3">
+                  <Link
+                    href={`/dashboard/${roleSlug}/${divisionPathSegment}/${div.slug}/edit`}
+                    className={`brutal-btn flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold text-white ${accentBg}`}
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Edit Foto &amp; Detail</span>
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={`Hapus foto bersama ${div.nama}`}
+                    onClick={() => setClearPhotoTarget(div)}
+                    className="flex h-[42px] w-[42px] items-center justify-center rounded-xl border-2 border-[#121212] bg-[#FDECEC] text-[#8F1422] hover:bg-[#C81E32] hover:text-white"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
-        {paginatedMembers.map((member) => (
-          <article
-            key={member.id}
-            className="brutal-box flex flex-col overflow-hidden rounded-2xl"
+      <section className="flex flex-col gap-6 border-t-2 border-[#121212]/20 pt-8">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-semibold uppercase tracking-wider text-[#121212]/70">
+              Modul 03B / Daftar Pengurus &amp; Upload Foto Potret
+            </p>
+            <h2 className="mt-1 font-[family-name:var(--font-syne)] text-2xl font-extrabold text-[#121212] sm:text-3xl">
+              Struktur Organisasi {role} ({members.length} Pengurus)
+            </h2>
+          </div>
+
+          <Link
+            href={`/dashboard/${roleSlug}/struktur/tambah`}
+            className={`brutal-btn inline-flex min-h-[44px] items-center gap-2 self-start rounded-xl px-4 text-xs font-bold text-white sm:text-sm ${accentBg}`}
           >
-            <PortraitFrame
-              src={member.photoUrl}
-              alt={`Foto ${member.fullName}`}
-              slotCode={member.unitCode ?? member.group}
-              placeholderLabel={member.fullName}
-              accentBg={accentSoft}
-              accentText={accentText}
-            />
-            <div className="flex flex-1 flex-col justify-between p-3.5">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className={`font-[family-name:var(--font-jetbrains-mono)] text-[10px] font-bold ${accentText}`}>
-                    {member.isLeader ? "KETUA" : member.group}
-                  </span>
-                  <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[#121212]/60">
-                    #{member.sortOrder}
-                  </span>
-                </div>
-                <h2 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-sm font-bold leading-snug text-[#121212]">
-                  {member.fullName}
-                </h2>
-                <p className="mt-0.5 text-[11px] text-[#121212]/75">{member.roleTitle}</p>
-              </div>
-
-              <div className="mt-3 flex gap-1.5 border-t-2 border-[#121212]/15 pt-3">
-                <Link
-                  href={`/dashboard/${roleSlug}/struktur/${member.id}/edit`}
-                  className="flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-lg border-2 border-[#121212] bg-[#FAF9F6] text-[11px] font-bold text-[#121212] hover:bg-white"
-                >
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Edit</span>
-                </Link>
-                <button
-                  type="button"
-                  aria-label={`Hapus ${member.fullName}`}
-                  onClick={() => setDeleteTarget(member)}
-                  className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border-2 border-[#121212] bg-[#FFE8EB] text-[#991B1B] hover:bg-[#D92638] hover:text-white"
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-
-      <nav
-        aria-label="Navigasi halaman pengurus"
-        className="brutal-box flex flex-col items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:flex-row"
-      >
-        <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#121212]">
-          Halaman {safePage} dari {totalPages} ({totalItems} Data)
-        </p>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="Halaman sebelumnya"
-            disabled={safePage <= 1}
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            className="brutal-btn flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#121212] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-          </button>
-
-          <span className="min-w-[64px] rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-3 py-2 text-center font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold">
-            {safePage} / {totalPages}
-          </span>
-
-          <button
-            type="button"
-            aria-label="Halaman berikutnya"
-            disabled={safePage >= totalPages}
-            onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-            className="brutal-btn flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#121212] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <ChevronRight className="h-5 w-5" aria-hidden="true" />
-          </button>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Tambah Pengurus {role}</span>
+          </Link>
         </div>
-      </nav>
+
+        <div className="brutal-box flex flex-col gap-4 rounded-2xl p-4 sm:p-5">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#121212]/65" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama pengurus, jabatan, atau kode departemen/komisi..."
+              className="min-h-[44px] w-full rounded-xl border-2 border-[#121212] bg-[#FAF9F6] pl-10 pr-4 text-sm text-[#121212]"
+            />
+          </div>
+
+          <div className="no-scrollbar -mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
+            {filterOptions.map((opt) => (
+              <button
+                key={opt.code}
+                type="button"
+                onClick={() => setUnitFilter(opt.code)}
+                className={`min-h-[40px] shrink-0 rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${
+                  unitFilter === opt.code
+                    ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
+                    : "bg-white text-[#121212] hover:bg-[#FAF9F6]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
+          {paginatedMembers.map((member) => (
+            <article
+              key={member.id}
+              className="brutal-box flex flex-col overflow-hidden rounded-2xl"
+            >
+              <PortraitFrame
+                src={member.photoUrl}
+                alt={`Foto ${member.fullName}`}
+                slotCode={member.unitCode ?? member.group}
+                placeholderLabel={member.fullName}
+                accentBg={accentSoft}
+                accentText={accentText}
+                aspectClass="aspect-[4/5]"
+                imagePosition="top"
+              />
+              <div className="flex flex-1 flex-col justify-between p-3.5">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className={`font-[family-name:var(--font-jetbrains-mono)] text-[10px] font-bold ${accentText}`}>
+                      {member.isLeader ? "KETUA" : member.group}
+                    </span>
+                    <span className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[#121212]/60">
+                      #{member.sortOrder}
+                    </span>
+                  </div>
+                  <h3 className="mt-1 font-[family-name:var(--font-space-grotesk)] text-sm font-bold leading-snug text-[#121212]">
+                    {member.fullName}
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-[#121212]/75">{member.roleTitle}</p>
+                </div>
+
+                <div className="mt-3 flex gap-1.5 border-t-2 border-[#121212]/15 pt-3">
+                  <Link
+                    href={`/dashboard/${roleSlug}/struktur/${member.id}/edit`}
+                    className="flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-lg border-2 border-[#121212] bg-[#FAF9F6] text-[11px] font-bold text-[#121212] hover:bg-white"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Edit</span>
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={`Hapus ${member.fullName}`}
+                    onClick={() => setDeleteTarget(member)}
+                    className="flex h-[38px] w-[38px] items-center justify-center rounded-lg border-2 border-[#121212] bg-[#FDECEC] text-[#8F1422] hover:bg-[#C81E32] hover:text-white"
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <nav
+          aria-label="Navigasi halaman pengurus"
+          className="brutal-box flex flex-col items-center justify-between gap-3 rounded-2xl px-4 py-3 sm:flex-row"
+        >
+          <p className="font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold text-[#121212]">
+            Halaman {safePage} dari {totalPages} ({totalItems} Data)
+          </p>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-label="Halaman sebelumnya"
+              disabled={safePage <= 1}
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              className="brutal-btn flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#121212] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <span className="min-w-[64px] rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-3 py-2 text-center font-[family-name:var(--font-jetbrains-mono)] text-xs font-bold">
+              {safePage} / {totalPages}
+            </span>
+
+            <button
+              type="button"
+              aria-label="Halaman berikutnya"
+              disabled={safePage >= totalPages}
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              className="brutal-btn flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#121212] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </nav>
+      </section>
 
       <DeleteConfirmModal
         open={Boolean(deleteTarget)}
@@ -246,6 +331,19 @@ export function ModuleStruktur({
         }
         onConfirm={confirmDeleteMember}
         onClose={() => setDeleteTarget(null)}
+      />
+
+      <DeleteConfirmModal
+        open={Boolean(clearPhotoTarget)}
+        itemLabel="foto bersama"
+        successTitle="Foto Bersama Berhasil Dihapus"
+        description={
+          clearPhotoTarget
+            ? `Foto bersama untuk ${clearPhotoTarget.nama} akan dihapus dan dikembalikan ke placeholder kosong.`
+            : ""
+        }
+        onConfirm={confirmClearDivisionPhoto}
+        onClose={() => setClearPhotoTarget(null)}
       />
     </div>
   );

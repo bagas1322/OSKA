@@ -154,8 +154,8 @@ export function StrukturFormPage({ role, mode, initialMember }: StrukturFormPage
   const activePreviewImg = previewUrl ?? photoUrl;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] px-4 py-6 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-6xl">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-[#FAF9F6] px-4 pb-24 pt-6 sm:px-6 sm:pb-12 lg:px-10">
+      <div className="mx-auto w-full max-w-6xl min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href={backHref}
@@ -390,17 +390,17 @@ export function StrukturFormPage({ role, mode, initialMember }: StrukturFormPage
               </div>
             )}
 
-            <div className="mt-6 flex flex-wrap justify-end gap-3 border-t-2 border-[#121212]/15 pt-5">
+            <div className="mt-6 flex w-full flex-col-reverse gap-3 border-t-2 border-[#121212]/15 pt-5 sm:flex-row sm:justify-end">
               <Link
                 href={backHref}
-                className="inline-flex min-h-[46px] items-center rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-5 text-sm font-bold text-[#121212]"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-5 text-sm font-bold text-[#121212] sm:w-auto"
               >
                 Batal
               </Link>
               <button
                 type="submit"
                 disabled={saving}
-                className={`brutal-btn min-h-[46px] rounded-xl px-6 text-sm font-bold text-white disabled:opacity-60 ${accentBg}`}
+                className={`brutal-btn inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-6 text-sm font-bold text-white disabled:opacity-60 sm:w-auto ${accentBg}`}
               >
                 {saving
                   ? "Menyimpan..."

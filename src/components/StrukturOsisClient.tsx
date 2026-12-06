@@ -4,19 +4,24 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import {
-  OSIS_DEPARTEMEN_META,
   SITE_INFO,
   type MemberRecord,
   type VisionMissionRecord,
 } from "@/lib/data";
+import type { DivisionProfileRecord } from "@/lib/division-store";
 import { PortraitFrame } from "@/components/PortraitFrame";
 
 interface StrukturOsisClientProps {
   members: MemberRecord[];
   visionMission: VisionMissionRecord;
+  divisions: DivisionProfileRecord[];
 }
 
-export function StrukturOsisClient({ members, visionMission }: StrukturOsisClientProps) {
+export function StrukturOsisClient({
+  members,
+  visionMission,
+  divisions,
+}: StrukturOsisClientProps) {
   const bphList = members
     .filter((m) => m.group === "BPH")
     .sort((a, b) => a.sortOrder - b.sortOrder);
@@ -123,7 +128,7 @@ export function StrukturOsisClient({ members, visionMission }: StrukturOsisClien
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {OSIS_DEPARTEMEN_META.map((dept, index) => {
+          {divisions.map((dept, index) => {
             const roster = deptMembers.filter((m) => m.unitCode === dept.kode);
             const ketua = roster.find((m) => m.isLeader);
 
@@ -137,13 +142,14 @@ export function StrukturOsisClient({ members, visionMission }: StrukturOsisClien
                 className="brutal-box brutal-card-hover flex flex-col overflow-hidden rounded-2xl"
               >
                 <PortraitFrame
-                  src={dept.groupPhoto}
+                  src={dept.groupPhotoUrl}
                   alt={`Foto bersama Departemen ${dept.kode} - ${dept.nama}`}
                   slotCode={`DEPARTEMEN 0${dept.nomor} · ${dept.kode}`}
                   placeholderLabel={`Foto Bersama ${dept.kode}`}
                   accentBg="bg-[#FFE8EB]"
                   accentText="text-[#991B1B]"
                   aspectClass="aspect-[16/10]"
+                  imagePosition="center"
                 />
 
                 <div className="flex flex-1 flex-col justify-between p-5">

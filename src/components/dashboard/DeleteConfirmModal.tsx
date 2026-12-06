@@ -8,6 +8,7 @@ interface DeleteConfirmModalProps {
   open: boolean;
   itemLabel: string;
   description: string;
+  successTitle?: string;
   onConfirm: () => Promise<boolean>;
   onClose: () => void;
 }
@@ -16,6 +17,7 @@ export function DeleteConfirmModal({
   open,
   itemLabel,
   description,
+  successTitle = "Data Berhasil Dihapus",
   onConfirm,
   onClose,
 }: DeleteConfirmModalProps) {
@@ -78,7 +80,7 @@ export function DeleteConfirmModal({
                   <Check className="h-8 w-8" strokeWidth={3} aria-hidden="true" />
                 </motion.div>
                 <h2 className="mt-4 font-[family-name:var(--font-syne)] text-xl font-extrabold text-[#121212]">
-                  Data Berhasil Dihapus
+                  {successTitle}
                 </h2>
                 <p className="mt-1 text-xs text-[#121212]/75">
                   Perubahan telah diterapkan dan daftar diperbarui otomatis.

@@ -11,6 +11,7 @@ import {
 } from "@/lib/data";
 import type { AspirationRecord } from "@/lib/aspirasi-store";
 import type { HeroSettingRecord, InformationPostRecord } from "@/lib/content-store";
+import type { DivisionProfileRecord } from "@/lib/division-store";
 import { DashboardShell, type DashboardTab } from "@/components/dashboard/DashboardShell";
 import { ModuleRingkasan } from "@/components/dashboard/ModuleRingkasan";
 import { ModuleAspirasi } from "@/components/dashboard/ModuleAspirasi";
@@ -37,6 +38,7 @@ export function DashboardClient({
   const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
   const [aspirations, setAspirations] = useState<AspirationRecord[]>([]);
   const [members, setMembers] = useState<MemberRecord[]>([]);
+  const [divisions, setDivisions] = useState<DivisionProfileRecord[]>([]);
   const [infoPosts, setInfoPosts] = useState<InformationPostRecord[]>([]);
   const [heroSetting, setHeroSetting] = useState<HeroSettingRecord>({
     heroImageUrl: "/images/hero-oska-2627.jpg",
@@ -58,11 +60,12 @@ export function DashboardClient({
     setLoading(true);
     setError(null);
     try {
-      const [aspRes, orgRes, infoRes, heroRes] = await Promise.all([
+      const [aspRes, orgRes, infoRes, heroRes, divRes] = await Promise.all([
         fetch("/api/aspirasi", { cache: "no-store" }),
         fetch(`/api/org/structure?org=${role}`, { cache: "no-store" }),
         fetch(`/api/informasi?org=${role}`, { cache: "no-store" }),
         fetch("/api/hero", { cache: "no-store" }),
+        fetch(`/api/org/divisions?org=${role}`, { cache: "no-store" }),
       ]);
 
       if (!aspRes.ok || !orgRes.ok || !infoRes.ok) {
@@ -74,9 +77,11 @@ export function DashboardClient({
       const orgData = await orgRes.json();
       const infoData = await infoRes.json();
       const heroData = heroRes.ok ? await heroRes.json() : null;
+      const divData = divRes.ok ? await divRes.json() : null;
 
       setAspirations(aspData.items ?? []);
       setMembers(orgData.members ?? []);
+      setDivisions(divData?.divisions ?? []);
       setInfoPosts(infoData.items ?? []);
       if (orgData.visionMission) {
         setVisionMission(orgData.visionMission);
@@ -180,6 +185,7 @@ export function DashboardClient({
             <ModuleStruktur
               role={role}
               members={members}
+              divisions={divisions}
               initialSearch={quickMemberSearch}
               onRefresh={loadDashboardData}
             />

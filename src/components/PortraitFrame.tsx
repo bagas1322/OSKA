@@ -11,6 +11,7 @@ interface PortraitFrameProps {
   accentBg: string;
   accentText: string;
   aspectClass?: string;
+  imagePosition?: "top" | "center";
 }
 
 export function PortraitFrame({
@@ -20,7 +21,8 @@ export function PortraitFrame({
   placeholderLabel,
   accentBg,
   accentText,
-  aspectClass = "aspect-[3/4]",
+  aspectClass = "aspect-[4/5]",
+  imagePosition = "top",
 }: PortraitFrameProps) {
   const [imageError, setImageError] = useState(false);
 
@@ -31,12 +33,14 @@ export function PortraitFrame({
 
   if (!imageError && src) {
     return (
-      <div className={`group relative w-full overflow-hidden border-b-2 border-[#121212] bg-[#FAF9F6] ${aspectClass}`}>
+      <div className={`group relative w-full overflow-hidden border-b-2 border-[#121212] bg-[#F7F5F0] ${aspectClass}`}>
         <img
           src={src}
           alt={alt}
           onError={() => setImageError(true)}
-          className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+          className={`h-full w-full object-cover ${
+            imagePosition === "center" ? "object-center" : "object-top"
+          } transition-transform duration-500 ease-out group-hover:scale-105`}
         />
       </div>
     );

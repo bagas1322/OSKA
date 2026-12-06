@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getOrgStructure } from "@/lib/org-store";
+import { listDivisions } from "@/lib/division-store";
 import { StrukturOsisClient } from "@/components/StrukturOsisClient";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,15 @@ export const metadata: Metadata = {
 };
 
 export default async function StrukturOsisPage() {
-  const { members, visionMission } = await getOrgStructure("OSIS");
-  return <StrukturOsisClient members={members} visionMission={visionMission} />;
+  const [{ members, visionMission }, divisions] = await Promise.all([
+    getOrgStructure("OSIS"),
+    listDivisions("OSIS"),
+  ]);
+  return (
+    <StrukturOsisClient
+      members={members}
+      visionMission={visionMission}
+      divisions={divisions}
+    />
+  );
 }

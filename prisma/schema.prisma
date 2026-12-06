@@ -91,3 +91,18 @@ model SiteHeroSetting {
   tagline      String
   updatedAt    DateTime @updatedAt
 }
+
+model DivisionProfile {
+  id             String   @id @default(cuid())
+  org            Role
+  slug           String   @unique
+  kode           String
+  nama           String
+  deskripsi      String
+  groupPhotoUrl  String?
+  bannerPhotoUrl String?
+  prokerJson     String   @default("[]")
+  updatedAt      DateTime @updatedAt
+
+  @@index([org])
+}
