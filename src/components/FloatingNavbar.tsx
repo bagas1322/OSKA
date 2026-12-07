@@ -10,9 +10,11 @@ export function FloatingNavbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
 
   useEffect(() => {
     setMobileOpen(false);
+    setPendingPath(null);
   }, [pathname]);
 
   useEffect(() => {
@@ -32,9 +34,11 @@ export function FloatingNavbar() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const activePath = pendingPath ?? pathname;
+
   const isRouteActive = (path: string) => {
-    if (path === "/") return pathname === "/";
-    return pathname === path || pathname.startsWith(`${path}/`);
+    if (path === "/") return activePath === "/";
+    return activePath === path || activePath.startsWith(`${path}/`);
   };
 
   const getActiveBg = (path: string) => {
@@ -50,11 +54,10 @@ export function FloatingNavbar() {
     >
       <nav
         aria-label="Navigasi utama OSKA SMKN 1 Ciomas"
-        className={`mx-auto flex items-center justify-between rounded-full border-2 border-[#121212] transition-all duration-200 lg:backdrop-blur-md ${
-          scrolled
-            ? "max-w-5xl bg-[#FFFFFF] px-3 py-1.5 shadow-[3px_3px_0px_#121212] lg:bg-[#FFFFFF]/90"
-            : "max-w-6xl bg-[#FFFFFF] px-3 py-2 shadow-[4px_4px_0px_#121212] sm:px-4 lg:bg-[#FFFFFF]/95"
-        }`}
+        className={`mx-auto flex items-center justify-between rounded-full border-2 border-[#141413] bg-[#FAF9F6] transition-all duration-200 ${scrolled
+          ? "max-w-5xl px-3 py-1.5 shadow-[3px_3px_0px_#141413]"
+          : "max-w-6xl px-3 py-2 shadow-[4px_4px_0px_#141413] sm:px-4"
+          }`}
       >
         <Link
           href="/"
@@ -83,6 +86,8 @@ export function FloatingNavbar() {
               <Link
                 key={route.path}
                 href={route.path}
+                prefetch={true}
+                onClick={() => setPendingPath(route.path)}
                 className={`relative flex min-h-[44px] items-center rounded-full px-4 text-sm font-semibold transition-colors ${isActive ? "text-white" : "text-[#121212] hover:bg-[#FAF9F6]"
                   }`}
               >
@@ -165,6 +170,11 @@ export function FloatingNavbar() {
                     >
                       <Link
                         href={route.path}
+                        prefetch={true}
+                        onClick={() => {
+                          setPendingPath(route.path);
+                          setMobileOpen(false);
+                        }}
                         className={`flex min-h-[46px] items-center justify-between rounded-xl border-2 px-4 py-2.5 text-sm font-bold transition-colors ${isActive
                           ? `${getActiveBg(route.path)} border-[#121212] text-white`
                           : "border-transparent text-[#121212] hover:border-[#121212] hover:bg-[#FAF9F6]"

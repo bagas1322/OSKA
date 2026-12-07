@@ -71,9 +71,17 @@ export const NAV_ROUTES = [
   { label: "Beranda", path: "/" },
   { label: "Struktur OSIS", path: "/struktur-osis" },
   { label: "Struktur MPK", path: "/struktur-mpk" },
+  { label: "Dokumentasi", path: "/dokumentasi" },
   { label: "Informasi", path: "/informasi" },
   { label: "Aspirasi", path: "/aspirasi" },
   { label: "Profile Aetheria", path: "/profile-aetheria" },
+] as const;
+
+export const DOKUMENTASI_CATEGORIES = [
+  "Event Sekolah",
+  "OSIS",
+  "MPK",
+  "Proker Departemen",
 ] as const;
 
 export const INFORMASI_CATEGORIES = [

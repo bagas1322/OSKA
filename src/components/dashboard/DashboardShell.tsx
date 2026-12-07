@@ -16,6 +16,8 @@ import {
   ExternalLink,
   Newspaper,
   Image as ImageIcon,
+  Camera,
+  Sparkles,
 } from "lucide-react";
 import { SITE_INFO, type MemberRecord, type OrgRole } from "@/lib/data";
 import type { AspirationRecord } from "@/lib/aspirasi-store";
@@ -26,7 +28,9 @@ export type DashboardTab =
   | "struktur"
   | "visi-misi"
   | "informasi"
-  | "hero-beranda";
+  | "hero-beranda"
+  | "profile-aetheria"
+  | "dokumentasi";
 
 interface DashboardShellProps {
   role: OrgRole;
@@ -55,6 +59,8 @@ const ALL_NAV_ITEMS: Array<{
   { id: "visi-misi", label: "Editor Visi & Misi", desc: "Edit & live preview publik", icon: FileEdit },
   { id: "informasi", label: "Manajemen Informasi", desc: "Event, pengumuman & poster", icon: Newspaper },
   { id: "hero-beranda", label: "Pengaturan Hero Beranda", desc: "Banner & tagline utama", icon: ImageIcon, osisOnly: true },
+  { id: "profile-aetheria", label: "Editor Profile Aetheria", desc: "Filosofi, makna & banner kabinet", icon: Sparkles, osisOnly: true },
+  { id: "dokumentasi", label: "Manajemen Dokumentasi", desc: "Galeri foto kegiatan /dokumentasi", icon: Camera, osisOnly: true },
 ];
 
 export function DashboardShell({
@@ -191,10 +197,10 @@ export function DashboardShell({
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", stiffness: 360, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[85vw] flex-col justify-between border-r-2 border-[#121212] bg-[#FFFFFF] p-5 shadow-[6px_0px_0px_#121212]"
+              className="fixed inset-y-0 left-0 z-50 flex h-dvh w-[85vw] max-w-[320px] flex-col border-r-2 border-[#141413] bg-white shadow-[6px_0px_0px_#141413]"
             >
-              <div>
-                <div className="flex items-center justify-between border-b-2 border-[#121212] pb-4">
+              <div className="shrink-0 border-b-2 border-[#141413] p-5">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <img
                       src={SITE_INFO.logoAsset}
@@ -202,10 +208,10 @@ export function DashboardShell({
                       className="h-9 w-9 object-contain"
                     />
                     <div>
-                      <p className="font-[family-name:var(--font-syne)] text-sm font-extrabold text-[#121212]">
+                      <p className="font-[family-name:var(--font-syne)] text-sm font-extrabold text-[#141413]">
                         PANEL {role}
                       </p>
-                      <p className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[#121212]/70">
+                      <p className="font-[family-name:var(--font-jetbrains-mono)] text-[10px] text-[#141413]/70">
                         Kabinet Aetheria 26/27
                       </p>
                     </div>
@@ -214,18 +220,23 @@ export function DashboardShell({
                     type="button"
                     aria-label="Tutup menu dashboard"
                     onClick={() => setDrawerOpen(false)}
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#121212] bg-[#FAF9F6] text-[#121212]"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#141413] bg-[#FAF9F6] text-[#141413]"
                   >
                     <X className="h-5 w-5" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className={`mt-4 rounded-xl border-2 border-[#121212] p-3 text-xs ${accentSoft}`}>
+                <div className={`mt-4 rounded-xl border-2 border-[#141413] p-3 text-xs ${accentSoft}`}>
                   <p className="font-bold">{userName}</p>
                   <p className="mt-0.5 opacity-85">{division ?? `Pengurus ${role}`}</p>
                 </div>
+              </div>
 
-                <nav aria-label="Modul dashboard" className="mt-5 flex flex-col gap-2">
+              <div className="relative flex-1 min-h-0 flex flex-col">
+                <nav
+                  aria-label="Modul dashboard"
+                  className="flex-1 min-h-0 space-y-2 overflow-y-auto overscroll-contain scroll-smooth px-4 py-3 [scrollbar-width:thin] [scrollbar-color:#141413_transparent]"
+                >
                   {navItems.map((item) => {
                     const Icon = item.icon;
                     const active = activeTab === item.id;
@@ -237,18 +248,25 @@ export function DashboardShell({
                           onSelectTab(item.id);
                           setDrawerOpen(false);
                         }}
-                        className={`flex min-h-[54px] w-full items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left transition-colors ${
+                        className={`relative flex min-h-[54px] w-full items-center gap-3 rounded-xl border-2 px-3.5 py-2.5 text-left transition-colors ${
                           active
-                            ? `${accentBg} border-[#121212] text-white shadow-[3px_3px_0px_#121212]`
-                            : "border-transparent text-[#121212] hover:border-[#121212] hover:bg-[#FAF9F6]"
+                            ? "border-[#141413] text-white shadow-[3px_3px_0px_#141413]"
+                            : "border-transparent text-[#141413] hover:border-[#141413] hover:bg-[#FAF9F6]"
                         }`}
                       >
-                        <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
-                        <div>
+                        {active && (
+                          <motion.span
+                            layoutId="activeSidebarPill"
+                            transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                            className={`absolute inset-0 rounded-[10px] ${accentBg}`}
+                          />
+                        )}
+                        <Icon className="relative z-10 h-5 w-5 shrink-0" aria-hidden="true" />
+                        <div className="relative z-10 min-w-0">
                           <span className="block text-sm font-bold leading-tight">{item.label}</span>
                           <span
                             className={`mt-0.5 block text-[11px] ${
-                              active ? "text-white/90" : "text-[#121212]/70"
+                              active ? "text-white/90" : "text-[#141413]/70"
                             }`}
                           >
                             {item.desc}
@@ -258,12 +276,16 @@ export function DashboardShell({
                     );
                   })}
                 </nav>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-white to-transparent"
+                />
               </div>
 
-              <div className="flex flex-col gap-2 border-t-2 border-[#121212] pt-4">
+              <div className="flex shrink-0 flex-col gap-2 border-t-2 border-[#141413] bg-[#FAF9F6] p-4">
                 <Link
                   href={isOsis ? "/struktur-osis" : "/struktur-mpk"}
-                  className="flex min-h-[44px] items-center justify-between rounded-xl border-2 border-[#121212] bg-[#FAF9F6] px-4 text-xs font-bold text-[#121212] hover:bg-white"
+                  className="flex min-h-[44px] items-center justify-between rounded-xl border-2 border-[#141413] bg-white px-4 text-xs font-bold text-[#141413] hover:bg-[#EFECE6]"
                 >
                   <span>Lihat Halaman Publik {role}</span>
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -271,7 +293,7 @@ export function DashboardShell({
                 <button
                   type="button"
                   onClick={() => signOut({ callbackUrl: "/login" })}
-                  className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#121212] bg-[#121212] px-4 text-xs font-bold text-white"
+                  className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border-2 border-[#141413] bg-[#141413] px-4 text-xs font-bold text-white"
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
                   <span>Keluar Akun</span>

@@ -1,3 +1,4 @@
+import { revalidateTag, unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
   DEFAULT_VISION_MISSION,
@@ -34,6 +35,60 @@ function getMemoryVisionMission(): Record<OrgRole, VisionMissionRecord> {
   return globalOrgMemory.aetheriaVisionMission;
 }
 
+const getCachedOrgStructure = unstable_cache(
+  async (
+    org: OrgRole
+  ): Promise<{
+    members: MemberRecord[];
+    visionMission: VisionMissionRecord;
+    storageMode: "postgres" | "memory";
+  }> => {
+    try {
+      const [dbMembers, dbVm] = await Promise.all([
+        prisma.organizationMember.findMany({
+          where: { org },
+          orderBy: [{ group: "asc" }, { sortOrder: "asc" }],
+        }),
+        prisma.organizationVisionMission.findUnique({
+          where: { org },
+        }),
+      ]);
+
+      const fallbackMembers =
+        org === "OSIS" ? INITIAL_OSIS_MEMBERS : INITIAL_MPK_MEMBERS;
+      const members: MemberRecord[] =
+        dbMembers.length > 0
+          ? dbMembers.map((m) => ({
+              id: m.id,
+              org: m.org as OrgRole,
+              group: m.group as MemberGroup,
+              unitCode: m.unitCode,
+              unitName: m.unitName,
+              isLeader: m.isLeader,
+              roleTitle: m.roleTitle,
+              fullName: m.fullName,
+              photoUrl: m.photoUrl ?? "",
+              sortOrder: m.sortOrder,
+            }))
+          : fallbackMembers;
+
+      const visionMission: VisionMissionRecord = dbVm
+        ? { org, visi: dbVm.visi, misi: dbVm.misi }
+        : DEFAULT_VISION_MISSION[org];
+
+      return { members, visionMission, storageMode: "postgres" };
+    } catch {
+      const members = getMemoryMembers()
+        .filter((m) => m.org === org)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
+      const visionMission = getMemoryVisionMission()[org];
+      return { members, visionMission, storageMode: "memory" };
+    }
+  },
+  ["org-structure-by-org"],
+  { revalidate: 60, tags: ["org-structure"] }
+);
+
 export async function getOrgStructure(
   org: OrgRole
 ): Promise<{
@@ -41,47 +96,7 @@ export async function getOrgStructure(
   visionMission: VisionMissionRecord;
   storageMode: "postgres" | "memory";
 }> {
-  try {
-    const [dbMembers, dbVm] = await Promise.all([
-      prisma.organizationMember.findMany({
-        where: { org },
-        orderBy: [{ group: "asc" }, { sortOrder: "asc" }],
-      }),
-      prisma.organizationVisionMission.findUnique({
-        where: { org },
-      }),
-    ]);
-
-    const fallbackMembers =
-      org === "OSIS" ? INITIAL_OSIS_MEMBERS : INITIAL_MPK_MEMBERS;
-    const members: MemberRecord[] =
-      dbMembers.length > 0
-        ? dbMembers.map((m) => ({
-            id: m.id,
-            org: m.org as OrgRole,
-            group: m.group as MemberGroup,
-            unitCode: m.unitCode,
-            unitName: m.unitName,
-            isLeader: m.isLeader,
-            roleTitle: m.roleTitle,
-            fullName: m.fullName,
-            photoUrl: m.photoUrl ?? "",
-            sortOrder: m.sortOrder,
-          }))
-        : fallbackMembers;
-
-    const visionMission: VisionMissionRecord = dbVm
-      ? { org, visi: dbVm.visi, misi: dbVm.misi }
-      : DEFAULT_VISION_MISSION[org];
-
-    return { members, visionMission, storageMode: "postgres" };
-  } catch {
-    const members = getMemoryMembers()
-      .filter((m) => m.org === org)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
-    const visionMission = getMemoryVisionMission()[org];
-    return { members, visionMission, storageMode: "memory" };
-  }
+  return getCachedOrgStructure(org);
 }
 
 export async function createOrgMember(
@@ -111,6 +126,7 @@ export async function createOrgMember(
         sortOrder: input.sortOrder ?? 99,
       },
     });
+    revalidateTag("org-structure");
     return {
       storageMode: "postgres",
       member: {
@@ -179,6 +195,7 @@ export async function updateOrgMember(
         ...(patch.sortOrder !== undefined ? { sortOrder: patch.sortOrder } : {}),
       },
     });
+    revalidateTag("org-structure");
     return {
       storageMode: "postgres",
       member: {
@@ -220,6 +237,7 @@ export async function deleteOrgMember(
     const existing = await prisma.organizationMember.findFirst({ where: { id, org } });
     if (!existing) return { deleted: false, storageMode: "postgres" };
     await prisma.organizationMember.delete({ where: { id } });
+    revalidateTag("org-structure");
     return { deleted: true, storageMode: "postgres" };
   } catch {
     const store = getMemoryMembers();
@@ -241,6 +259,7 @@ export async function saveVisionMission(
       update: { visi: input.visi.trim(), misi: cleanMisi },
       create: { org, visi: input.visi.trim(), misi: cleanMisi },
     });
+    revalidateTag("org-structure");
     return {
       storageMode: "postgres",
       visionMission: { org, visi: saved.visi, misi: saved.misi },

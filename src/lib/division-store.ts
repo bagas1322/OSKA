@@ -1,3 +1,4 @@
+import { revalidateTag, unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
   MPK_KOMISI_META,
@@ -59,26 +60,34 @@ function parseProker(json: string | null | undefined, fallback: ProkerItem[]): P
   return fallback;
 }
 
+const getCachedDivisions = unstable_cache(
+  async (org: OrgRole): Promise<DivisionProfileRecord[]> => {
+    const defaults = getDefaultDivisions(org);
+    try {
+      const rows = await prisma.divisionProfile.findMany({ where: { org } });
+      const bySlug = new Map(rows.map((r) => [r.slug, r]));
+      return defaults.map((def) => {
+        const saved = bySlug.get(def.slug);
+        if (!saved) return def;
+        return {
+          ...def,
+          nama: saved.nama || def.nama,
+          deskripsi: saved.deskripsi || def.deskripsi,
+          groupPhotoUrl: saved.groupPhotoUrl ?? "",
+          bannerPhotoUrl: saved.bannerPhotoUrl ?? "",
+          proker: parseProker(saved.prokerJson, def.proker),
+        };
+      });
+    } catch {
+      return defaults;
+    }
+  },
+  ["divisions-by-org"],
+  { revalidate: 60, tags: ["divisions"] }
+);
+
 export async function listDivisions(org: OrgRole): Promise<DivisionProfileRecord[]> {
-  const defaults = getDefaultDivisions(org);
-  try {
-    const rows = await prisma.divisionProfile.findMany({ where: { org } });
-    const bySlug = new Map(rows.map((r) => [r.slug, r]));
-    return defaults.map((def) => {
-      const saved = bySlug.get(def.slug);
-      if (!saved) return def;
-      return {
-        ...def,
-        nama: saved.nama || def.nama,
-        deskripsi: saved.deskripsi || def.deskripsi,
-        groupPhotoUrl: saved.groupPhotoUrl ?? "",
-        bannerPhotoUrl: saved.bannerPhotoUrl ?? "",
-        proker: parseProker(saved.prokerJson, def.proker),
-      };
-    });
-  } catch {
-    return defaults;
-  }
+  return getCachedDivisions(org);
 }
 
 export async function getDivisionBySlug(
@@ -131,6 +140,8 @@ export async function updateDivisionProfile(
       prokerJson: JSON.stringify(nextProker),
     },
   });
+
+  revalidateTag("divisions");
 
   return {
     ...current,

@@ -37,20 +37,59 @@ export function ModuleStruktur({
   const accentSoft = isOsis ? "bg-[#FDECEC]" : "bg-[#EBF1FF]";
   const accentText = isOsis ? "text-[#8F1422]" : "text-[#133485]";
 
+  const storageKey = `aetheria_struktur_${role}`;
   const [search, setSearch] = useState(initialSearch);
   const [unitFilter, setUnitFilter] = useState<string>("SEMUA");
   const [currentPage, setCurrentPage] = useState(1);
+  const [hydrated, setHydrated] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<MemberRecord | null>(null);
   const [clearPhotoTarget, setClearPhotoTarget] = useState<DivisionProfileRecord | null>(null);
 
   useEffect(() => {
-    setSearch(initialSearch);
-    setCurrentPage(1);
-  }, [initialSearch]);
+    const params = new URLSearchParams(window.location.search);
+    const urlUnit = params.get("unit");
+    const urlPage = Number(params.get("page"));
+    if (urlUnit || (!Number.isNaN(urlPage) && urlPage >= 1)) {
+      if (urlUnit) setUnitFilter(urlUnit);
+      if (!Number.isNaN(urlPage) && urlPage >= 1) setCurrentPage(urlPage);
+    } else {
+      try {
+        const raw = window.sessionStorage.getItem(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw) as { unit?: string; page?: number };
+          if (saved.unit) setUnitFilter(saved.unit);
+          if (saved.page && saved.page >= 1) setCurrentPage(saved.page);
+        }
+      } catch {
+        // Ignore storage read errors.
+      }
+    }
+    setHydrated(true);
+  }, [storageKey]);
 
   useEffect(() => {
-    setCurrentPage(1);
-  }, [search, unitFilter]);
+    if (!hydrated) return;
+    try {
+      window.sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({ unit: unitFilter, page: currentPage })
+      );
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", "struktur");
+      url.searchParams.set("unit", unitFilter);
+      url.searchParams.set("page", String(currentPage));
+      window.history.replaceState({}, "", url.toString());
+    } catch {
+      // Ignore history/storage write errors.
+    }
+  }, [hydrated, storageKey, unitFilter, currentPage]);
+
+  useEffect(() => {
+    if (initialSearch) {
+      setSearch(initialSearch);
+      setCurrentPage(1);
+    }
+  }, [initialSearch]);
 
   const filterOptions = useMemo(() => {
     if (isOsis) {
@@ -207,7 +246,10 @@ export function ModuleStruktur({
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Cari nama pengurus, jabatan, atau kode departemen/komisi..."
               className="min-h-[44px] w-full rounded-xl border-2 border-[#121212] bg-[#FAF9F6] pl-10 pr-4 text-sm text-[#121212]"
             />
@@ -218,7 +260,10 @@ export function ModuleStruktur({
               <button
                 key={opt.code}
                 type="button"
-                onClick={() => setUnitFilter(opt.code)}
+                onClick={() => {
+                  setUnitFilter(opt.code);
+                  setCurrentPage(1);
+                }}
                 className={`min-h-[40px] shrink-0 rounded-xl border-2 border-[#121212] px-3.5 text-xs font-bold transition-colors ${unitFilter === opt.code
                   ? `${accentBg} text-white shadow-[2px_2px_0px_#121212]`
                   : "bg-white text-[#121212] hover:bg-[#FAF9F6]"

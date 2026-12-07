@@ -29,7 +29,23 @@ export function StrukturFormPage({ role, mode, initialMember }: StrukturFormPage
   const accentBg = isOsis ? "bg-[#D92638]" : "bg-[#1D4ED8]";
   const accentSoft = isOsis ? "bg-[#FFE8EB]" : "bg-[#E6EEFF]";
   const accentText = isOsis ? "text-[#991B1B]" : "text-[#1E3A8A]";
-  const backHref = `/dashboard/${role.toLowerCase()}?tab=struktur`;
+  const defaultBackHref = `/dashboard/${role.toLowerCase()}?tab=struktur`;
+  const [backHref, setBackHref] = useState(defaultBackHref);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(`aetheria_struktur_${role}`);
+      if (raw) {
+        const saved = JSON.parse(raw) as { unit?: string; page?: number };
+        const params = new URLSearchParams({ tab: "struktur" });
+        if (saved.unit) params.set("unit", saved.unit);
+        if (saved.page && saved.page >= 1) params.set("page", String(saved.page));
+        setBackHref(`/dashboard/${role.toLowerCase()}?${params.toString()}`);
+      }
+    } catch {
+      // Fallback to defaultBackHref.
+    }
+  }, [role]);
 
   const [group, setGroup] = useState<MemberGroup>(initialMember?.group ?? "BPH");
   const [unitCode, setUnitCode] = useState<string>(initialMember?.unitCode ?? "BPH");

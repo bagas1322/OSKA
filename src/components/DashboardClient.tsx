@@ -12,6 +12,11 @@ import {
 import type { AspirationRecord } from "@/lib/aspirasi-store";
 import type { HeroSettingRecord, InformationPostRecord } from "@/lib/content-store";
 import type { DivisionProfileRecord } from "@/lib/division-store";
+import type { DocumentationItemRecord } from "@/lib/dokumentasi-store";
+import {
+  DEFAULT_PROFILE_AETHERIA,
+  type ProfileAetheriaRecord,
+} from "@/lib/profile-store";
 import { DashboardShell, type DashboardTab } from "@/components/dashboard/DashboardShell";
 import { ModuleRingkasan } from "@/components/dashboard/ModuleRingkasan";
 import { ModuleAspirasi } from "@/components/dashboard/ModuleAspirasi";
@@ -19,6 +24,8 @@ import { ModuleStruktur } from "@/components/dashboard/ModuleStruktur";
 import { ModuleVisiMisi } from "@/components/dashboard/ModuleVisiMisi";
 import { ModuleInformasi } from "@/components/dashboard/ModuleInformasi";
 import { ModuleHeroBeranda } from "@/components/dashboard/ModuleHeroBeranda";
+import { ModuleProfileAetheria } from "@/components/dashboard/ModuleProfileAetheria";
+import { ModuleDokumentasi } from "@/components/dashboard/ModuleDokumentasi";
 
 interface DashboardClientProps {
   role: OrgRole;
@@ -40,6 +47,10 @@ export function DashboardClient({
   const [members, setMembers] = useState<MemberRecord[]>([]);
   const [divisions, setDivisions] = useState<DivisionProfileRecord[]>([]);
   const [infoPosts, setInfoPosts] = useState<InformationPostRecord[]>([]);
+  const [docItems, setDocItems] = useState<DocumentationItemRecord[]>([]);
+  const [profileSetting, setProfileSetting] = useState<ProfileAetheriaRecord>(
+    DEFAULT_PROFILE_AETHERIA
+  );
   const [heroSetting, setHeroSetting] = useState<HeroSettingRecord>({
     heroImageUrl: "/images/hero-oska-2627.jpg",
     subtitle: `${SITE_INFO.cabinetName} ${SITE_INFO.period}`,
@@ -60,12 +71,14 @@ export function DashboardClient({
     setLoading(true);
     setError(null);
     try {
-      const [aspRes, orgRes, infoRes, heroRes, divRes] = await Promise.all([
+      const [aspRes, orgRes, infoRes, heroRes, divRes, docRes, profileRes] = await Promise.all([
         fetch("/api/aspirasi", { cache: "no-store" }),
         fetch(`/api/org/structure?org=${role}`, { cache: "no-store" }),
         fetch(`/api/informasi?org=${role}`, { cache: "no-store" }),
         fetch("/api/hero", { cache: "no-store" }),
         fetch(`/api/org/divisions?org=${role}`, { cache: "no-store" }),
+        role === "OSIS" ? fetch("/api/dokumentasi", { cache: "no-store" }) : Promise.resolve(null),
+        role === "OSIS" ? fetch("/api/profile-aetheria", { cache: "no-store" }) : Promise.resolve(null),
       ]);
 
       if (!aspRes.ok || !orgRes.ok || !infoRes.ok) {
@@ -78,11 +91,19 @@ export function DashboardClient({
       const infoData = await infoRes.json();
       const heroData = heroRes.ok ? await heroRes.json() : null;
       const divData = divRes.ok ? await divRes.json() : null;
+      const docData = docRes && docRes.ok ? await docRes.json() : null;
+      const profileData = profileRes && profileRes.ok ? await profileRes.json() : null;
 
       setAspirations(aspData.items ?? []);
       setMembers(orgData.members ?? []);
       setDivisions(divData?.divisions ?? []);
       setInfoPosts(infoData.items ?? []);
+      if (docData?.items) {
+        setDocItems(docData.items);
+      }
+      if (profileData?.setting) {
+        setProfileSetting(profileData.setting);
+      }
       if (orgData.visionMission) {
         setVisionMission(orgData.visionMission);
       }
@@ -211,6 +232,20 @@ export function DashboardClient({
             <ModuleHeroBeranda
               initialHero={heroSetting}
               onSaved={(next) => setHeroSetting(next)}
+            />
+          )}
+
+          {activeTab === "profile-aetheria" && role === "OSIS" && (
+            <ModuleProfileAetheria
+              initialProfile={profileSetting}
+              onSaved={(next) => setProfileSetting(next)}
+            />
+          )}
+
+          {activeTab === "dokumentasi" && role === "OSIS" && (
+            <ModuleDokumentasi
+              items={docItems}
+              onRefresh={loadDashboardData}
             />
           )}
         </>

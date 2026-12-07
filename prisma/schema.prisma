@@ -106,3 +106,28 @@ model DivisionProfile {
 
   @@index([org])
 }
+
+model DocumentationItem {
+  id         String   @id @default(cuid())
+  org        Role     @default(OSIS)
+  judul      String
+  kategori   String
+  tanggal    String
+  fotoUrl    String
+  keterangan String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([kategori, createdAt])
+}
+
+model ProfileAetheriaSetting {
+  id           String   @id @default("profile-aetheria")
+  judul        String
+  subjudul     String
+  maknaNama    String
+  nilaiBudaya  String[]
+  filosofiJson String
+  bannerUrl    String
+  updatedAt    DateTime @updatedAt
+}

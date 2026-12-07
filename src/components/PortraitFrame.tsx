@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Camera } from "lucide-react";
 
 interface PortraitFrameProps {
@@ -35,21 +36,24 @@ export function PortraitFrame({
     imagePosition === "center"
       ? "object-center"
       : imagePosition === "top"
-      ? "object-top"
-      : "object-[50%_58%]";
+        ? "object-top"
+        : "object-[50%_58%]";
 
   if (!imageError && src) {
     return (
       <div
         className={`group relative w-full overflow-hidden border-b-2 border-[#121212] bg-[#F7F5F0] ${aspectClass}`}
       >
-        <img
+        <Image
           src={src}
           alt={alt}
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          quality={75}
           loading="lazy"
           decoding="async"
           onError={() => setImageError(true)}
-          className={`h-full w-full object-cover ${positionClass} lg:transition-transform lg:duration-500 lg:ease-out lg:group-hover:scale-105`}
+          className={`object-cover ${positionClass} lg:transition-transform lg:duration-200 lg:ease-out lg:group-hover:scale-105`}
         />
       </div>
     );

@@ -15,6 +15,8 @@ const VALID_TABS: DashboardTab[] = [
   "visi-misi",
   "informasi",
   "hero-beranda",
+  "profile-aetheria",
+  "dokumentasi",
 ];
 
 export default async function DashboardOsisPage({
